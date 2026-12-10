@@ -177,7 +177,7 @@ const PRODUCTOS = [
   },
   {
     id: 'balsamo-capilar',
-    nombre: 'Bálsamo Capilar de Açaí',
+    nombre: 'Ritual de Açaí - Bálsamo Capilar',
     nombreCorto: 'Bálsamo capilar',
     imagen: 'img/productos/balsamo-capilar-acai.jpg',
     categoria: 'piel',
