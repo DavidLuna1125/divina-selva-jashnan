@@ -20,7 +20,6 @@
    --------------------------------------------------------------------------
    Cada producto tiene:
    - precio: precio actual en pesos colombianos (null = precio a consultar)
-   - precioAnterior: precio antes del descuento (se muestra tachado)
    - completado: lista interna de los campos que NO venían en la descripción
      original de la marca y se redactaron a partir del producto y de fuentes
      generales. No se muestra en la página; sirve para revisarlos.
@@ -49,7 +48,6 @@ const PRODUCTOS = [
     gramaje: '30 g',
     momento: 'Solo en la noche',
     precio: 40000,
-    precioAnterior: null,
     destacado: true,
     resumen: 'Fórmula nutritiva y regeneradora con alta concentración antioxidante (antocianinas, vitamina E y omega 9) para revitalizar la piel durante la noche.',
     beneficios: [
@@ -77,7 +75,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Después del baño',
     precio: 25000,
-    precioAnterior: 30000,
     resumen: 'La riqueza de las mantecas vegetales y el poder de las plantas se unen en una preparación que nutre, suaviza y protege la piel.',
     beneficios: [
       { titulo: 'Nutrición', texto: 'Ayuda a mantener la piel suave y flexible.' },
@@ -104,7 +101,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Después de la jornada',
     precio: 20000,
-    precioAnterior: 25000,
     resumen: 'Elaborado artesanalmente con caléndula, romero, menta y aceites esenciales. Ideal para masajear músculos y articulaciones después de una larga jornada de trabajo o de la actividad física, brindando una agradable sensación de alivio y bienestar.',
     beneficios: [
       { titulo: 'Alivio', texto: 'Brinda una sensación de descanso en músculos y articulaciones cansados.' },
@@ -131,7 +127,6 @@ const PRODUCTOS = [
     gramaje: '50 g',
     momento: 'Cada mañana',
     precio: 20000,
-    precioAnterior: 25000,
     resumen: 'Elaborado con plantas medicinales, aceites esenciales y zinc, ayuda a controlar el mal olor y mantener las axilas frescas, suaves y cuidadas de forma natural.',
     beneficios: [
       { titulo: 'Control del olor', texto: 'El zinc y la arcilla ayudan a neutralizar el mal olor.' },
@@ -158,7 +153,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Cada 2 horas',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Nutrición y suavidad en cada aplicación. Elaborado con açaí y mantecas vegetales, ayuda a hidratar, proteger y revitalizar los labios, y a sanar labios agrietados y resecos por el frío.',
     beneficios: [
       { titulo: 'Hidratación', texto: 'Mantecas vegetales que nutren y suavizan los labios.' },
@@ -184,7 +178,6 @@ const PRODUCTOS = [
     gramaje: '200 g',
     momento: '20 a 30 min antes del lavado',
     precio: 40000,
-    precioAnterior: 45000,
     destacado: true,
     resumen: 'Hecho despacio, honrando la sabiduría de nuestras plantas: una dosis pura de nutrientes con açaí, ajonjolí, ricino, linaza y guayusa, abrazada por hidrolatos y el toque fresco del aceite esencial de romero, para nutrir, devolver la fuerza y cuidar tu cabello.',
     beneficios: [
@@ -214,7 +207,6 @@ const PRODUCTOS = [
     gramaje: '60 g',
     momento: 'Mañana y noche',
     precio: 10000,
-    precioAnterior: null,
     resumen: 'Limpieza botánica suave que exfolia, retira células muertas e impurezas, brindando nutrición e iluminación natural al rostro.',
     beneficios: [
       { titulo: 'Exfoliación vegetal', texto: 'Elimina suavemente impurezas acumuladas.' },
@@ -241,7 +233,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 15000,
-    precioAnterior: 20000,
     destacado: true,
     resumen: 'Jabón con la resina del árbol amazónico de sangre de drago (Croton lechleri), usada por generaciones para cuidar la piel. Hidrata y nutre gracias a sus aceites y mantecas vegetales.',
     beneficios: [
@@ -270,7 +261,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Una combinación natural que purifica y limpia profundamente la piel. El carbón activado ayuda a retirar impurezas y absorber el exceso de grasa, mientras la manzanilla aporta sus propiedades calmantes y suavizantes.',
     beneficios: [
       { titulo: 'Limpieza profunda', texto: 'El carbón activado retira impurezas y absorbe el exceso de grasa.' },
@@ -297,7 +287,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Diario, en la ducha',
     precio: 13000,
-    precioAnterior: 15000,
     resumen: 'Un jabón ritual hecho con el poder vibrante de la canela y la dulzura solar de la naranja. Juntas crean una alquimia que despierta los sentidos, armoniza la energía y deja la piel suave, perfumada y revitalizada.',
     beneficios: [
       { titulo: 'Canela', texto: 'Cálida y estimulante: activa la circulación, combate bacterias y reconforta el cuerpo.' },
@@ -323,7 +312,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 13000,
-    precioAnterior: 15000,
     resumen: 'La combinación del arroz y la miel de abeja brinda un cuidado especial para la piel, ayudando a mantenerla suave, hidratada y con una apariencia luminosa.',
     beneficios: [
       { titulo: 'Limpieza suave', texto: 'Ayuda a retirar impurezas sin maltratar la piel.' },
@@ -351,7 +339,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: '2 a 3 veces por semana',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Jabón exfoliante con semillas de amapola y sábila que renueva la superficie de la piel y la deja hidratada, fresca y con una textura más lisa.',
     beneficios: [
       { titulo: 'Exfoliación', texto: 'Las semillas de amapola ayudan a retirar células muertas de la superficie de la piel.' },
@@ -378,7 +365,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Jabón con cúrcuma, la raíz dorada conocida por su poder antioxidante, para pieles grasas o con tendencia a barritos que buscan una apariencia más limpia, uniforme y luminosa.',
     beneficios: [
       { titulo: 'Control de grasa', texto: 'Ayuda a retirar el exceso de grasa y las impurezas.' },
@@ -405,7 +391,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'En tus rituales de limpieza',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Inspirado en la riqueza botánica de nuestra Amazonía y en los saberes ancestrales que honran las plantas como parte de la vida.',
     beneficios: [
       { titulo: 'Limpieza', texto: 'Limpia suavemente la piel y ayuda a retirar impurezas.' },
@@ -432,7 +417,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Cabello y cuerpo',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Romero: planta medicinal y ancestral, reconocida por su fuerza, aroma y vitalidad. Tradicionalmente asociada con la protección y la renovación, ayuda a cuidar el cabello, revitalizar el cuero cabelludo y brindar frescura a la piel.',
     beneficios: [
       { titulo: 'Cabello', texto: 'Ayuda a cuidar el cabello y revitalizar el cuero cabelludo.' },
@@ -459,7 +443,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: '2 a 3 veces por semana',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Jabón exfoliante con sal marina, canela y anís. La sal renueva y suaviza la piel, la canela aporta calidez y activa la circulación, y el anís regala un aroma dulce que relaja los sentidos.',
     beneficios: [
       { titulo: 'Exfoliación', texto: 'Los cristales de sal marina ayudan a retirar células muertas.' },
@@ -488,7 +471,6 @@ const PRODUCTOS = [
     gramaje: '90 g',
     momento: 'Durante el ritual',
     precio: 7000,
-    precioAnterior: null,
     resumen: 'Vela artesanal a base de ceras naturales y esencia de manzanilla, creada para armonizar el ambiente durante tu ritual.',
     beneficios: [
       { titulo: 'Armonización', texto: 'Crea una atmósfera tranquila e íntima.' },
@@ -513,7 +495,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Al final del día',
     precio: 25000,
-    precioAnterior: 30000,
     resumen: 'Bruma ancestral, una sinergia herbal de romero, albahaca, anís y menta formulada para liberar tensiones acumuladas y devolverle la serenidad a tu cuerpo, tu mente y tu espacio.',
     beneficios: [
       { titulo: 'Libera tensiones', texto: 'Alivia la carga del día cuando el cansancio o el estrés se sienten pesados.' },
@@ -540,7 +521,6 @@ const PRODUCTOS = [
     gramaje: '10 ml',
     momento: 'Cuando lo necesites',
     precio: 60000,
-    precioAnterior: 65000,
     resumen: 'Esencia ancestral de armonía, amor y buena energía. Desde los saberes transmitidos por nuestras abuelas, la citronela se asocia con la renovación de las energías, la alegría y la apertura del corazón.',
     beneficios: [
       { titulo: 'Buena energía', texto: 'Renueva el ambiente para recibir cada día con pensamientos positivos.' },
@@ -625,21 +605,6 @@ const COMBINACIONES = [
 ];
 
 /* --------------------------------------------------------------------------
-   CUPONES DE DESCUENTO DEL CARRITO
-   --------------------------------------------------------------------------
-   - codigo: lo que el cliente escribe (sin importar mayúsculas)
-   - tipo: 'porcentaje' (valor = % de descuento) o 'valor' (valor = pesos)
-   - minimo: compra mínima en pesos para que aplique (0 = sin mínimo)
-   - vence: último día válido 'AAAA-MM-DD' (null = no vence)
-   - activo: false lo apaga sin borrarlo
-   Versión beta: los cupones viven en este archivo público, así que la tienda
-   confirma el descuento en el chat de WhatsApp antes de cobrar.
-   -------------------------------------------------------------------------- */
-const CUPONES = [
-  { codigo: 'SELVA10', tipo: 'porcentaje', valor: 10, minimo: 0, vence: null, activo: false }
-];
-
-/* --------------------------------------------------------------------------
    2. UTILIDADES
    -------------------------------------------------------------------------- */
 const $ = (selector, contexto = document) => contexto.querySelector(selector);
@@ -687,12 +652,6 @@ function crearPrecio(producto) {
     return crear('p', { clase: 'precio' }, [crear('span', { clase: 'precio-consultar', texto: 'Precio a consultar' })]);
   }
   const hijos = [crear('strong', { texto: formatoPrecio(producto.precio) })];
-  if (producto.precioAnterior && producto.precioAnterior > producto.precio) {
-    hijos.push(crear('s', {
-      texto: formatoPrecio(producto.precioAnterior),
-      atributos: { 'aria-label': `Antes ${formatoPrecio(producto.precioAnterior)}` }
-    }));
-  }
   return crear('p', { clase: 'precio' }, hijos);
 }
 
@@ -928,7 +887,6 @@ function iniciarListaInteres() {
    arreglo PRODUCTOS, así un precio cambiado en el catálogo se refleja solo.
    -------------------------------------------------------------------------- */
 const CLAVE_CARRITO = 'divinaSelva:carrito';
-const CLAVE_CUPON = 'divinaSelva:cupon';
 const CLAVE_DATOS_PEDIDO = 'divinaSelva:datosPedido';
 const MAX_POR_PRODUCTO = 20;
 
@@ -938,11 +896,8 @@ carrito = carrito
   .filter((item) => item && buscarProducto(item.id))
   .map((item) => ({ id: item.id, cantidad: Math.min(Math.max(parseInt(item.cantidad, 10) || 1, 1), MAX_POR_PRODUCTO) }));
 
-let cuponAplicado = almacen.leer(CLAVE_CUPON, null);
-
 const guardarCarrito = () => almacen.guardar(CLAVE_CARRITO, carrito);
 const unidadesCarrito = () => carrito.reduce((suma, item) => suma + item.cantidad, 0);
-const buscarCupon = (codigo) => CUPONES.find((cupon) => cupon.codigo.toUpperCase() === String(codigo || '').trim().toUpperCase());
 
 function agregarAlCarrito(id, cantidad = 1, avisar = true) {
   const producto = buscarProducto(id);
@@ -988,45 +943,17 @@ function agregarRitualAlCarrito(idCombinacion) {
   mostrarAviso(`El ${combinacion.nombre} se agregó al carrito`, 'fa-solid fa-bag-shopping');
 }
 
-// Revisa si un cupón sirve para el subtotal actual. Devuelve { valido, motivo }
-function revisarCupon(cupon, subtotal) {
-  if (!cupon || !cupon.activo) return { valido: false, motivo: 'Este cupón no existe o ya no está activo.' };
-  if (cupon.vence) {
-    const hoy = new Date().toISOString().slice(0, 10);
-    if (hoy > cupon.vence) return { valido: false, motivo: 'Este cupón ya venció.' };
-  }
-  if (cupon.minimo && subtotal < cupon.minimo) {
-    return { valido: false, motivo: `Este cupón aplica en compras desde ${formatoPrecio(cupon.minimo)}.` };
-  }
-  return { valido: true, motivo: '' };
-}
-
 // Calcula todas las cifras del carrito en un solo lugar
 function calcularCarrito() {
   const lineas = carrito.map((item) => {
     const producto = buscarProducto(item.id);
     const precio = producto.precio || 0;
-    const anterior = producto.precioAnterior && producto.precioAnterior > precio ? producto.precioAnterior : precio;
-    return { producto, cantidad: item.cantidad, subtotal: precio * item.cantidad, ahorro: (anterior - precio) * item.cantidad };
+    return { producto, cantidad: item.cantidad, subtotal: precio * item.cantidad };
   });
 
   const subtotal = lineas.reduce((suma, linea) => suma + linea.subtotal, 0);
-  const ahorro = lineas.reduce((suma, linea) => suma + linea.ahorro, 0);
   const sinPrecio = lineas.filter((linea) => !linea.producto.precio).length;
-
-  const cupon = cuponAplicado ? buscarCupon(cuponAplicado) : null;
-  const revision = revisarCupon(cupon, subtotal);
-  let descuento = 0;
-  if (cupon && revision.valido) {
-    descuento = cupon.tipo === 'porcentaje' ? Math.round(subtotal * cupon.valor / 100) : cupon.valor;
-    descuento = Math.min(descuento, subtotal);
-  }
-
-  return { lineas, subtotal, ahorro, sinPrecio, cupon: revision.valido ? cupon : null, motivoCupon: revision.motivo, descuento, total: subtotal - descuento };
-}
-
-function textoCupon(cupon) {
-  return cupon.tipo === 'porcentaje' ? `${cupon.valor}%` : formatoPrecio(cupon.valor);
+  return { lineas, subtotal, sinPrecio, total: subtotal };
 }
 
 function actualizarVistasCarrito(animar = false) {
@@ -1106,35 +1033,12 @@ function renderizarPanelCarrito() {
     crear('dt', { clase, texto: termino }),
     crear('dd', { clase, texto: valor })
   ];
-  totales.replaceChildren(...fila('Subtotal', formatoPrecio(cuentas.subtotal)));
-  if (cuentas.cupon) {
-    totales.append(...fila(`Cupón ${cuentas.cupon.codigo} (${textoCupon(cuentas.cupon)})`, `-${formatoPrecio(cuentas.descuento)}`, 'text-verde'));
-  }
+  totales.replaceChildren();
   totales.append(...fila('Total', formatoPrecio(cuentas.total), 'total'));
-  if (cuentas.ahorro > 0) {
-    totales.append(crear('p', { clase: 'small text-verde mb-0 mt-1', texto: `Ahorras ${formatoPrecio(cuentas.ahorro)} frente al precio anterior.` }));
-  }
   if (cuentas.sinPrecio > 0) {
     totales.append(crear('p', { clase: 'small text-suave mb-0 mt-1', texto: `${cuentas.sinPrecio} producto(s) con precio a consultar no están en el total.` }));
   }
   totales.append(crear('p', { clase: 'small text-suave mb-0 mt-1', texto: 'El costo del envío se acuerda por WhatsApp.' }));
-
-  // Estado del cupón
-  const mensaje = $('#mensajeCupon');
-  const campo = $('#carritoCupon');
-  if (cuentas.cupon) {
-    mensaje.className = 'small mt-1 mb-0 text-verde';
-    mensaje.replaceChildren(
-      document.createTextNode(`Cupón ${cuentas.cupon.codigo} aplicado. `),
-      crear('button', { clase: 'btn btn-link btn-sm p-0 align-baseline', texto: 'Quitar', atributos: { type: 'button', id: 'quitarCupon' } })
-    );
-    if (campo && !campo.value) campo.value = cuentas.cupon.codigo;
-  } else if (cuponAplicado) {
-    mensaje.className = 'small mt-1 mb-0 text-danger';
-    mensaje.textContent = cuentas.motivoCupon;
-  } else {
-    mensaje.textContent = '';
-  }
 
   resumen.classList.remove('d-none');
 }
@@ -1159,10 +1063,8 @@ function armarMensajePedido(datos) {
     '',
     ...lineas,
     '',
-    `Subtotal: ${formatoPrecio(cuentas.subtotal)}`
+    `Total: ${formatoPrecio(cuentas.total)}`
   ];
-  if (cuentas.cupon) partes.push(`Cupón ${cuentas.cupon.codigo} (${textoCupon(cuentas.cupon)}): -${formatoPrecio(cuentas.descuento)}`);
-  partes.push(`Total: ${formatoPrecio(cuentas.total)}`);
   if (cuentas.sinPrecio > 0) partes.push(`(${cuentas.sinPrecio} producto(s) con precio a consultar)`);
   partes.push('', `Nombre: ${datos.nombre}`, `Ciudad: ${datos.ciudad}`);
   if (datos.direccion) partes.push(`Dirección: ${datos.direccion}`);
@@ -1189,7 +1091,7 @@ function iniciarCarrito() {
     campo.addEventListener('input', () => campo.classList.remove('is-invalid'));
   });
 
-  // Botones dentro del panel: sumar, restar, quitar, quitar cupón
+  // Botones dentro del panel: sumar, restar, quitar
   $('#miCarrito').addEventListener('click', (evento) => {
     const sumar = evento.target.closest('[data-sumar]');
     const restar = evento.target.closest('[data-restar]');
@@ -1197,30 +1099,6 @@ function iniciarCarrito() {
     if (sumar) cambiarCantidad(sumar.dataset.sumar, 1);
     else if (restar) cambiarCantidad(restar.dataset.restar, -1);
     else if (quitar) quitarDelCarrito(quitar.dataset.quitarCarrito);
-    else if (evento.target.closest('#quitarCupon')) {
-      cuponAplicado = null;
-      almacen.borrar(CLAVE_CUPON);
-      $('#carritoCupon').value = '';
-      actualizarVistasCarrito(false);
-    }
-  });
-
-  $('#formCupon').addEventListener('submit', (evento) => {
-    evento.preventDefault();
-    const codigo = $('#carritoCupon').value.trim();
-    if (!codigo) return;
-    const cupon = buscarCupon(codigo);
-    const revision = revisarCupon(cupon, calcularCarrito().subtotal);
-    if (revision.valido) {
-      cuponAplicado = cupon.codigo;
-      almacen.guardar(CLAVE_CUPON, cuponAplicado);
-      mostrarAviso(`Cupón ${cupon.codigo} aplicado`, 'fa-solid fa-tag');
-      actualizarVistasCarrito(false);
-    } else {
-      const mensaje = $('#mensajeCupon');
-      mensaje.className = 'small mt-1 mb-0 text-danger';
-      mensaje.textContent = revision.motivo;
-    }
   });
 
   $('#formPedido').addEventListener('submit', (evento) => {
@@ -1257,9 +1135,6 @@ function iniciarCarrito() {
   $('#vaciarCarrito').addEventListener('click', () => {
     carrito = [];
     guardarCarrito();
-    cuponAplicado = null;
-    almacen.borrar(CLAVE_CUPON);
-    $('#carritoCupon').value = '';
     actualizarVistasCarrito(true);
     mostrarAviso('Tu carrito quedó vacío', 'fa-solid fa-trash-can');
   });

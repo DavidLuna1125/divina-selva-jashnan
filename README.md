@@ -34,15 +34,14 @@ Actividad tipo ABP de la unidad *Programación orientada a la web*, Tecnología 
 | Consumo de API externa | Clima actual de Mocoa con la API Open-Meteo (`fetch` + `async/await`) y mapa de OpenStreetMap |
 | Pestañas y pasos interactivos | Ficha de producto con pestañas y Rituales de la selva con pasos y temporizador (`setInterval`) |
 | Acordeones, modales y carruseles | Preguntas frecuentes (acordeón), ficha de producto y visor (modales), carrusel en Nosotros |
-| Carrito de compras (beta) | Cantidades, total, cupones y pedido enviado por WhatsApp con un mensaje ya armado; el carrito se guarda en `localStorage` |
+| Carrito de compras (beta) | Cantidades, total y pedido enviado por WhatsApp con un mensaje ya armado; el carrito se guarda en `localStorage` |
 | Almacenamiento local de preferencias | Tema claro/oscuro, último filtro del catálogo, Mi lista y borrador (`localStorage` + JSON) |
 | CSS3 personalizado, Bootstrap 5 y animaciones | `estilos.css` con variables, `@keyframes`, transiciones y aparición al hacer scroll |
 | Código documentado | Comentarios por sección en HTML, CSS y JavaScript |
 
 ## Cómo agregar productos y rituales
 
-- **Producto nuevo:** copia un objeto del arreglo `PRODUCTOS` en `js/script.js` y cambia sus datos (`precio` es el precio actual y `precioAnterior` el que se muestra tachado; `destacado: true` lo muestra en Inicio).
-- **Cupón nuevo:** agrega un objeto al arreglo `CUPONES` (`tipo: 'porcentaje'` o `'valor'`, `minimo`, `vence` y `activo`). En esta versión beta los cupones están en el código público, así que la tienda confirma el descuento en WhatsApp antes de cobrar.
+- **Producto nuevo:** copia un objeto del arreglo `PRODUCTOS` en `js/script.js` y cambia sus datos (`precio` es el precio en pesos; `destacado: true` lo muestra en Inicio).
 - **Ritual nuevo:** copia un objeto del arreglo `COMBINACIONES`. Cada paso apunta a un producto por su `id`; el `temporizador` es opcional. Si hay más de un ritual, el catálogo muestra automáticamente un selector.
 
 ## Paleta (tomada del logotipo)
