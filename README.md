@@ -1,6 +1,6 @@
 # Divina Selva Jáshnan · Esencias Naturales Andino-Amazónicas
 
-Sitio web empresarial responsivo (mobile-first) de 5 páginas para una marca de cosmética botánica de Mocoa, Putumayo (Colombia).
+Sitio web empresarial responsivo (mobile-first) de 4 páginas para una marca de cosmética botánica de Mocoa, Putumayo (Colombia).
 
 Actividad tipo ABP de la unidad *Programación orientada a la web*, Tecnología en Desarrollo de Software, Institución Universitaria del Putumayo. Docente: Ing. Nathaly Silva.
 
@@ -14,28 +14,34 @@ Actividad tipo ABP de la unidad *Programación orientada a la web*, Tecnología 
 ```
 ├── index.html        Inicio: portada, accesos, clima en Mocoa y productos destacados
 ├── nosotros.html     Identidad, valores, carrusel e ingredientes
-├── servicios.html    Los 3 pasos del ritual y temporizador del paso 2
-├── galeria.html      Catálogo (búsqueda, filtros, detalle, Mi lista) y galería con visor
+├── galeria.html      Catálogo (búsqueda, filtros, precios, detalle, Mi lista), Rituales de la selva
+│                     (combinaciones con paso a paso y temporizador) y galería con visor
 ├── contacto.html     Formulario validado, mapa, clima y preguntas frecuentes
 ├── css/estilos.css   Estilos propios (18 secciones), paleta del logo, mobile-first, modo oscuro
 ├── js/script.js      Lógica JavaScript (17 secciones comentadas)
-└── img/              Fondo, logo, favicon y fotos de productos
+└── img/              Fondo, logo, favicon y fotos (img/productos/ con las fotos optimizadas del catálogo)
 ```
 
 ## Requisitos de la actividad y dónde se cumplen
 
 | Requisito | Implementación |
 |---|---|
-| Mínimo 5 páginas interconectadas y navegación consistente | 5 páginas con el mismo encabezado, menú y pie |
+| Mínimo 5 páginas interconectadas y navegación consistente | **4 páginas** con el mismo encabezado, menú y pie. La página El Ritual se integró al catálogo como la sección *Rituales de la selva* (decisión del equipo, diciembre de 2026) |
 | Diseño responsivo mobile-first | Estilos base para celular y `@media (min-width)` en 576, 768 y 992 px (sección 15 del CSS) |
 | Estructura semántica HTML5 | `header`, `nav`, `main`, `section`, `article`, `footer`, atributos ARIA |
 | Formulario de contacto con validación | Validación en vivo, expresión regular para el correo y borrador automático |
 | Galería de imágenes interactiva | Miniaturas y visor con flechas, teclado y gestos táctiles (galeria.html) |
 | Consumo de API externa | Clima actual de Mocoa con la API Open-Meteo (`fetch` + `async/await`) y mapa de OpenStreetMap |
+| Pestañas y pasos interactivos | Ficha de producto con pestañas y Rituales de la selva con pasos y temporizador (`setInterval`) |
 | Acordeones, modales y carruseles | Preguntas frecuentes (acordeón), ficha de producto y visor (modales), carrusel en Nosotros |
 | Almacenamiento local de preferencias | Tema claro/oscuro, último filtro del catálogo, Mi lista y borrador (`localStorage` + JSON) |
 | CSS3 personalizado, Bootstrap 5 y animaciones | `estilos.css` con variables, `@keyframes`, transiciones y aparición al hacer scroll |
 | Código documentado | Comentarios por sección en HTML, CSS y JavaScript |
+
+## Cómo agregar productos y rituales
+
+- **Producto nuevo:** copia un objeto del arreglo `PRODUCTOS` en `js/script.js` y cambia sus datos (`precio` es el precio actual y `precioAnterior` el que se muestra tachado; `destacado: true` lo muestra en Inicio).
+- **Ritual nuevo:** copia un objeto del arreglo `COMBINACIONES`. Cada paso apunta a un producto por su `id`; el `temporizador` es opcional. Si hay más de un ritual, el catálogo muestra automáticamente un selector.
 
 ## Paleta (tomada del logotipo)
 

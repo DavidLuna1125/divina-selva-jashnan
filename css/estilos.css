@@ -679,6 +679,12 @@ main { flex: 1 0 auto; }
 }
 .dato.verde { background: var(--verde-suave); color: var(--verde-texto); }
 
+/* Precio actual y precio anterior (tachado) */
+.precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem !important; }
+.precio strong { font-size: 1.15rem; font-weight: 700; color: var(--morado); }
+.precio s { font-size: .85rem; color: var(--texto-suave); }
+.precio-consultar { font-size: .85rem; font-weight: 600; color: var(--texto-suave); }
+
 .producto-acciones { margin-top: auto; display: flex; gap: .5rem; flex-wrap: wrap; }
 .producto-acciones .btn { flex: 1 1 auto; width: 100%; }
 
@@ -780,7 +786,7 @@ main { flex: 1 0 auto; }
 .resumen-lista { border-top: 1px solid var(--lila-suave); padding-top: 1rem; margin-top: auto; }
 
 /* --------------------------------------------------------------------------
-   10. El ritual: pasos interactivos y temporizador
+   10. Rituales de la selva (catálogo): pasos interactivos y temporizador
    -------------------------------------------------------------------------- */
 .paso {
   position: relative;
@@ -1181,6 +1187,7 @@ main { flex: 1 0 auto; }
 [data-tema="oscuro"] .text-morado,
 [data-tema="oscuro"] .nav-selva .nav-link.active,
 [data-tema="oscuro"] .nav-selva .nav-link:hover { color: #DC8CC4 !important; }
+[data-tema="oscuro"] .precio strong,
 [data-tema="oscuro"] .dato,
 [data-tema="oscuro"] .icono-circulo,
 [data-tema="oscuro"] .tarjeta .icono-grande { color: #DC8CC4; }

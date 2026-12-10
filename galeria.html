@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Catálogo de productos botánicos: ungüento, jabón exfoliante y vela aromática.">
+  <meta name="description" content="Catálogo de productos botánicos de Divina Selva Jáshnan: jabones medicinales, cuidado corporal, aromas y rituales de la selva con su paso a paso.">
   <meta name="theme-color" content="#7E1A62">
   <title>Catálogo | Divina Selva Jáshnan</title>
   <link rel="icon" type="image/png" href="img/favicon.png">
@@ -63,7 +63,6 @@
         <ul class="navbar-nav ms-lg-auto gap-lg-4">
           <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
           <li class="nav-item"><a class="nav-link" href="nosotros.html">Nosotros</a></li>
-          <li class="nav-item"><a class="nav-link" href="servicios.html">El Ritual</a></li>
           <li class="nav-item"><a class="nav-link active" aria-current="page" href="galeria.html">Catálogo</a></li>
           <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
         </ul>
@@ -79,7 +78,7 @@
       <div class="container position-relative" style="z-index:1">
         <span class="eyebrow">Catálogo informativo</span>
         <h1>Nuestras creaciones <em>botánicas</em></h1>
-        <p>Explora la composición, los beneficios y el modo de uso de cada producto. Guarda tus favoritos en tu lista.</p>
+        <p>Explora la composición, los beneficios, el precio y el modo de uso de cada producto, y descubre nuestros rituales. Guarda tus favoritos en tu lista.</p>
         <nav class="migas" aria-label="Ruta de navegación">
           <a href="index.html">Inicio</a> <span>/ Catálogo</span>
         </nav>
@@ -114,8 +113,23 @@
       </div>
     </section>
 
+    <!-- ===================== RITUALES DE LA SELVA (combinaciones) ===================== -->
+    <section class="seccion seccion-blanca" id="rituales" aria-labelledby="tituloRituales">
+      <div class="container">
+        <div class="text-center mb-5 revelar">
+          <span class="eyebrow">Combinaciones</span>
+          <h2 class="titulo-seccion" id="tituloRituales">Rituales de la <em>selva</em></h2>
+          <p class="intro-seccion">Nuestros productos combinados en un paso a paso para que aproveches al máximo cada uno. Elige un paso para ver el detalle.</p>
+        </div>
+        <!-- Selector de combinaciones: aparece cuando hay más de una -->
+        <div class="filtros justify-content-center mb-4" id="selectorRituales" role="group" aria-label="Elegir ritual"></div>
+        <!-- JavaScript dibuja aquí la combinación elegida a partir del arreglo COMBINACIONES -->
+        <div id="ritualActivo"></div>
+      </div>
+    </section>
+
     <!-- ===================== GALERÍA DE IMÁGENES ===================== -->
-    <section class="seccion seccion-blanca" aria-labelledby="tituloGaleria">
+    <section class="seccion" aria-labelledby="tituloGaleria">
       <div class="container">
         <div class="text-center mb-5 revelar">
           <span class="eyebrow">Galería</span>
@@ -142,7 +156,6 @@
           <ul class="list-unstyled mb-0">
             <li><a href="index.html">Inicio</a></li>
             <li><a href="nosotros.html">Nosotros</a></li>
-            <li><a href="servicios.html">El Ritual</a></li>
             <li><a href="galeria.html">Catálogo</a></li>
             <li><a href="contacto.html">Contacto y preguntas</a></li>
           </ul>
