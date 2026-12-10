@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contacto, preguntas frecuentes y formulario de consulta de Divina Selva Jáshnan.">
+  <meta name="theme-color" content="#7E1A62">
+  <title>Contacto | Divina Selva Jáshnan</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Estilos propios (siempre después de Bootstrap) -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Antes de pintar la página: marca que JavaScript está activo y aplica
+       el tema guardado (claro u oscuro) para evitar un parpadeo -->
+  <script>
+    (function () {
+      var raiz = document.documentElement;
+      raiz.classList.add('js');
+      try {
+        var preferencias = JSON.parse(localStorage.getItem('divinaSelva:preferencias') || '{}');
+        if (preferencias.tema === 'oscuro') {
+          raiz.setAttribute('data-tema', 'oscuro');
+          raiz.setAttribute('data-bs-theme', 'dark');
+        }
+      } catch (e) { /* sin almacenamiento: tema claro */ }
+    })();
+  </script>
+</head>
+<body>
+  <a class="visually-hidden-focusable btn btn-morado position-absolute m-2" style="z-index:2000" href="#contenido">Saltar al contenido</a>
+
+  <!-- ===================== ENCABEZADO Y NAVEGACIÓN ===================== -->
+  <header>
+  <nav class="navbar navbar-expand-lg fixed-top nav-selva" id="barraNav" aria-label="Navegación principal">
+    <div class="container">
+      <a class="navbar-brand py-0" href="index.html">
+        <img src="img/logo.png" alt="Divina Selva Jáshnan" width="582" height="216">
+      </a>
+
+      <div class="d-flex align-items-center gap-2 order-lg-last ms-auto ms-lg-3">
+        <button class="btn-icono btn-tema" type="button" id="btnTema" aria-pressed="false" aria-label="Activar modo oscuro" title="Cambiar tema">
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
+        <button class="btn-icono" type="button" data-bs-toggle="offcanvas" data-bs-target="#miLista" aria-controls="miLista" aria-label="Abrir mi lista de interés">
+          <i class="fa-regular fa-heart" aria-hidden="true"></i>
+          <span class="contador vacio" data-contador-lista>0</span>
+        </button>
+        <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav ms-lg-auto gap-lg-4">
+          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="nosotros.html">Nosotros</a></li>
+          <li class="nav-item"><a class="nav-link" href="servicios.html">El Ritual</a></li>
+          <li class="nav-item"><a class="nav-link" href="galeria.html">Catálogo</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="contacto.html">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===================== CABECERA DE PÁGINA ===================== -->
+    <header class="cabecera">
+      <div class="container position-relative" style="z-index:1">
+        <span class="eyebrow">Resolvemos tus inquietudes</span>
+        <h1>Contacto y <em>preguntas frecuentes</em></h1>
+        <p>Comunícate directamente con nuestro equipo en el Putumayo para recibir asesoría sobre nuestros rituales botánicos.</p>
+        <nav class="migas" aria-label="Ruta de navegación">
+          <a href="index.html">Inicio</a> <span>/ Contacto</span>
+        </nav>
+      </div>
+    </header>
+
+    <section class="seccion">
+      <div class="container">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-5 revelar">
+            <div class="tarjeta">
+              <span class="eyebrow">Escríbenos</span>
+              <h2 class="titulo-seccion">Origen y <em>contacto</em></h2>
+              <ul class="list-unstyled info-contacto mb-4">
+                <li><span class="icono-circulo"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><span>Mocoa, Putumayo, Colombia</span></li>
+                <li><span class="icono-circulo verde"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><a href="mailto:divinaselvaputumayo@gmail.com">divinaselvaputumayo@gmail.com</a></li>
+                <li><span class="icono-circulo verde"><i class="fa-solid fa-phone" aria-hidden="true"></i></span><a href="tel:+573208828738">+57 320 882 8738</a></li>
+              </ul>
+              <a class="btn btn-whatsapp w-100" href="https://wa.me/573208828738" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>Escribir por WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="col-lg-7 revelar">
+            <div class="tarjeta">
+              <h2 class="titulo-seccion mt-0">Envíanos un <em>mensaje</em></h2>
+              <p class="small text-suave">Los campos marcados con * son obligatorios.</p>
+
+              <div class="mensaje-enviado d-none mb-4" id="mensajeEnviado" tabindex="-1">
+                <p class="fw-bold mb-1"><i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>¡Gracias, <span id="nombreEnviado"></span>! Tu mensaje está listo.</p>
+                <p class="small mb-3">Elige cómo quieres enviarlo y te responderemos pronto.</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <a class="btn btn-whatsapp btn-sm" id="enviarWhatsapp" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>Enviar por WhatsApp</a>
+                  <a class="btn btn-morado btn-sm" id="enviarCorreo" href="#"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>Enviar por correo</a>
+                </div>
+              </div>
+
+              <form id="formContacto" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="nombre">Nombre completo *</label>
+                    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Tu nombre" autocomplete="name" aria-describedby="errorNombre">
+                    <div class="invalid-feedback" id="errorNombre"></div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="correo">Correo electrónico *</label>
+                    <input type="email" class="form-control" id="correo" name="correo" placeholder="correo@ejemplo.com" autocomplete="email" aria-describedby="errorCorreo">
+                    <div class="invalid-feedback" id="errorCorreo"></div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="producto">Producto de interés</label>
+                    <select class="form-select" id="producto" name="producto">
+                      <option value="general">Información general</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="mensaje">Tu consulta *</label>
+                    <textarea class="form-control" id="mensaje" name="mensaje" rows="4" maxlength="500" placeholder="Escribe tu mensaje aquí..." aria-describedby="errorMensaje contadorMensaje"></textarea>
+                    <div class="invalid-feedback" id="errorMensaje"></div>
+                    <div class="contador-caracteres" id="contadorMensaje">0 / 500</div>
+                  </div>
+                  <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                    <button type="submit" class="btn btn-morado"><i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>Preparar mensaje</button>
+                    <button type="reset" class="btn btn-link text-suave">Limpiar formulario</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion pt-0">
+      <div class="container">
+        <div class="row g-4 align-items-stretch">
+          <div class="col-lg-7 revelar">
+            <span class="eyebrow">Dónde estamos</span>
+            <h2 class="titulo-seccion">Mocoa, <em>Putumayo</em></h2>
+            <div class="mapa">
+              <iframe title="Mapa de Mocoa, Putumayo (OpenStreetMap)" loading="lazy"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=-76.6700%2C1.1350%2C-76.6250%2C1.1650&amp;layer=mapnik&amp;marker=1.1500%2C-76.6475"></iframe>
+            </div>
+            <p class="small text-suave mt-2 mb-0">Mapa © colaboradores de <a href="https://www.openstreetmap.org/?mlat=1.15&amp;mlon=-76.6475#map=14/1.15/-76.6475" target="_blank" rel="noopener">OpenStreetMap</a>. <a href="https://www.openstreetmap.org/?mlat=1.15&amp;mlon=-76.6475#map=14/1.15/-76.6475" target="_blank" rel="noopener">Ver mapa más grande</a></p>
+          </div>
+          <div class="col-lg-5 revelar d-flex flex-column">
+            <span class="eyebrow">Clima ahora</span>
+            <h2 class="titulo-seccion">Así está el <em>día</em></h2>
+            <div class="tarjeta clima" data-clima aria-live="polite">
+                <div class="clima-estado"><span class="spinner-border spinner-border-sm text-morado" aria-hidden="true"></span> Consultando el clima en Mocoa...</div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion-blanca">
+      <div class="container">
+        <div class="text-center mb-5 revelar">
+          <span class="eyebrow">Preguntas frecuentes</span>
+          <h2 class="titulo-seccion">Lo que más nos <em>preguntan</em></h2>
+        </div>
+        <div class="accordion mx-auto revelar" id="faqAcordeon" style="max-width: 820px;">
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+                ¿Para qué tipo de piel son indicados estos productos?
+              </button>
+            </h3>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAcordeon">
+              <div class="accordion-body">Nuestras fórmulas botánicas con açaí y manteca de cacao son aptas para todo tipo de piel, especialmente aquellas resecas, sensibles o desvitalizadas que necesitan restauración antioxidante.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                ¿Por qué el Ungüento Mágico debe aplicarse exclusivamente de noche?
+              </button>
+            </h3>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAcordeon">
+              <div class="accordion-body">Debido a su alta concentración de aceites puros, la noche es el momento óptimo para potenciar el ciclo de regeneración celular natural de la piel y evitar la exposición directa al sol durante su uso.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                ¿Cómo debo almacenar y conservar los productos?
+              </button>
+            </h3>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAcordeon">
+              <div class="accordion-body">Consérvalos en un sitio fresco y seco, protegidos de la radiación solar directa. El jabón debe dejarse sobre una jabonera con buen drenaje de agua para preservar su consistencia.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== PIE DE PÁGINA ===================== -->
+  <footer class="pie">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+          <a href="index.html" class="logo-pie"><img src="img/logo.png" alt="Divina Selva Jáshnan" width="582" height="216" loading="lazy"></a>
+          <p class="small mb-0">Esencias naturales andino-amazónicas para el cuidado consciente de tu piel y tu bienestar integral.</p>
+        </div>
+        <div class="col-lg-3 col-md-6 col-6">
+          <h5>Navegación</h5>
+          <ul class="list-unstyled mb-0">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="nosotros.html">Nosotros</a></li>
+            <li><a href="servicios.html">El Ritual</a></li>
+            <li><a href="galeria.html">Catálogo</a></li>
+            <li><a href="contacto.html">Contacto y preguntas</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-5 col-md-12">
+          <h5>Origen y contacto</h5>
+          <ul class="list-unstyled mb-0">
+            <li><i class="fa-solid fa-location-dot icono-pie me-2" aria-hidden="true"></i>Mocoa, Putumayo, Colombia</li>
+            <li><i class="fa-solid fa-envelope icono-pie me-2" aria-hidden="true"></i><a href="mailto:divinaselvaputumayo@gmail.com">divinaselvaputumayo@gmail.com</a></li>
+            <li><i class="fa-solid fa-phone icono-pie me-2" aria-hidden="true"></i><a href="tel:+573208828738">+57 320 882 8738</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pie-final text-center">
+        © <span id="anio">2026</span> Divina Selva Jáshnan · Esencias Naturales Andino-Amazónicas · Mocoa, Putumayo, Colombia
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== MI LISTA (panel lateral) ===================== -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="miLista" aria-labelledby="miListaTitulo">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title font-serif" id="miListaTitulo"><i class="fa-solid fa-heart me-2" aria-hidden="true"></i>Mi lista de interés</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <p class="small text-suave">Guarda los productos que te interesan y envíanos tu consulta en un solo mensaje.</p>
+      <div id="listaItems"></div>
+      <div class="resumen-lista d-none" id="resumenLista">
+        <p class="small mb-3" id="estadoRitual"></p>
+        <div class="d-grid gap-2">
+          <a class="btn btn-whatsapp" id="listaWhatsapp" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>Consultar por WhatsApp</a>
+          <a class="btn btn-contorno-morado" id="listaCorreo" href="#"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>Consultar por correo</a>
+          <button class="btn btn-link text-suave btn-sm" type="button" id="vaciarLista">Vaciar lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón para volver arriba y zona de avisos -->
+  <button class="btn-subir" type="button" id="btnSubir" aria-label="Volver arriba"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+  <div class="zona-avisos" id="zonaAvisos" role="status" aria-live="polite"></div>
+
+  <!-- Bootstrap JS (menú, acordeón, modal y panel lateral) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Lógica propia -->
+  <script src="js/script.js"></script>
+</body>
+</html>
