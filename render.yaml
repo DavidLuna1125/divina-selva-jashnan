@@ -1,0 +1,27 @@
+# Configuración de Render (Blueprint): crea el servidor de la API con un clic.
+# Render lee este archivo al elegir "New > Blueprint" y conectar el repositorio.
+services:
+  - type: web
+    name: divina-selva-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRETO
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false        # se pega la cadena de conexión de Neon al crear el servicio
+      - key: PRIMER_CORREO
+        sync: false        # tu correo: con él se crea el primer usuario (desarrollador)
+      - key: PRIMER_CONTRASENA
+        sync: false        # mínimo 12 caracteres con letras y números; bórrala después de entrar
+      - key: SITIO_ORIGEN
+        value: https://davidluna1125.github.io

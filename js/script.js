@@ -605,6 +605,85 @@ const COMBINACIONES = [
 ];
 
 /* --------------------------------------------------------------------------
+   CONEXIÓN CON EL SERVIDOR (API)
+   --------------------------------------------------------------------------
+   Los datos de arriba son el respaldo: el sitio funciona aunque el servidor
+   esté apagado o dormido. Cuando la API responde, sus datos (los que edita la
+   administradora en el panel) reemplazan a los de este archivo.
+   Después de publicar la API en Render, pega aquí su dirección, por ejemplo:
+   const API_URL = 'https://divina-selva-api.onrender.com';
+   -------------------------------------------------------------------------- */
+const API_URL = '';
+const CLAVE_CATALOGO = 'divinaSelva:catalogo';
+let catalogoAplicado = '';
+
+// Copia los datos de la API dentro de los arreglos que usa todo el sitio
+function aplicarCatalogo(datos) {
+  if (!datos || !Array.isArray(datos.productos) || datos.productos.length === 0) return false;
+
+  const productos = datos.productos.map((producto) => ({
+    ...producto,
+    imagen: producto.imagen || 'img/logo.png',
+    beneficios: producto.beneficios || [],
+    uso: producto.uso || [],
+    ingredientes: producto.ingredientes || [],
+    completado: []
+  }));
+  PRODUCTOS.splice(0, PRODUCTOS.length, ...productos);
+
+  const ids = new Set(productos.map((producto) => producto.id));
+  const combinaciones = (datos.combinaciones || [])
+    .map((combinacion) => ({ ...combinacion, pasos: combinacion.pasos.filter((paso) => ids.has(paso.producto)) }))
+    .filter((combinacion) => combinacion.pasos.length > 0);
+  COMBINACIONES.splice(0, COMBINACIONES.length, ...combinaciones);
+
+  // Categorías: "Todos" primero, luego las del panel y "Mi lista" al final
+  const lista = CATEGORIAS.lista;
+  Object.keys(CATEGORIAS).forEach((clave) => delete CATEGORIAS[clave]);
+  CATEGORIAS.todos = 'Todos';
+  (datos.categorias || []).forEach((categoria) => { CATEGORIAS[categoria.id] = categoria.nombre; });
+  CATEGORIAS.lista = lista;
+
+  if (datos.negocio?.whatsapp) CONTACTO.whatsapp = datos.negocio.whatsapp;
+  if (datos.negocio?.correo) CONTACTO.correo = datos.negocio.correo;
+  catalogoAplicado = JSON.stringify(datos.productos) + JSON.stringify(datos.combinaciones) + JSON.stringify(datos.categorias);
+  return true;
+}
+
+// Al abrir la página se usan los datos de la visita anterior (se ven al instante)
+if (API_URL) {
+  try {
+    aplicarCatalogo(JSON.parse(localStorage.getItem(CLAVE_CATALOGO)));
+  } catch (error) { /* sin datos guardados: se usan los de este archivo */ }
+}
+
+// fetch con tiempo máximo de espera
+async function pedirApi(ruta, opciones = {}, segundos = 60) {
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), segundos * 1000);
+  try {
+    const respuesta = await fetch(`${API_URL}/api${ruta}`, { ...opciones, signal: control.signal });
+    const cuerpo = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+      const error = new Error(cuerpo.detalles?.[0]?.mensaje || cuerpo.error || 'No se pudo completar la solicitud.');
+      error.estado = respuesta.status;
+      throw error;
+    }
+    return cuerpo;
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+// Despierta el servidor (en el plan gratis se duerme tras 15 minutos sin visitas)
+let despertado = false;
+function despertarServidor() {
+  if (!API_URL || despertado) return;
+  despertado = true;
+  pedirApi('/salud', {}, 60).catch(() => { despertado = false; });
+}
+
+/* --------------------------------------------------------------------------
    2. UTILIDADES
    -------------------------------------------------------------------------- */
 const $ = (selector, contexto = document) => contexto.querySelector(selector);
@@ -902,6 +981,10 @@ const unidadesCarrito = () => carrito.reduce((suma, item) => suma + item.cantida
 function agregarAlCarrito(id, cantidad = 1, avisar = true) {
   const producto = buscarProducto(id);
   if (!producto) return;
+  if (producto.agotado) {
+    if (avisar) mostrarAviso(`${producto.nombreCorto} está agotado por ahora`, 'fa-solid fa-circle-info');
+    return;
+  }
 
   const item = carrito.find((linea) => linea.id === id);
   if (item) {
@@ -1009,6 +1092,7 @@ function renderizarPanelCarrito() {
       crear('img', { atributos: { src: producto.imagen, alt: '', loading: 'lazy' } }),
       crear('div', { clase: 'flex-grow-1' }, [
         crear('h4', { texto: producto.nombre }),
+        producto.agotado ? crear('small', { clase: 'd-block text-danger', texto: 'Agotado: quítalo para enviar el pedido' }) : null,
         crear('small', {
           clase: 'd-block mb-2',
           texto: producto.precio
@@ -1066,7 +1150,7 @@ function armarMensajePedido(datos) {
     `Total: ${formatoPrecio(cuentas.total)}`
   ];
   if (cuentas.sinPrecio > 0) partes.push(`(${cuentas.sinPrecio} producto(s) con precio a consultar)`);
-  partes.push('', `Nombre: ${datos.nombre}`, `Ciudad: ${datos.ciudad}`);
+  partes.push('', `Nombre: ${datos.nombre}`, `Teléfono: ${datos.telefono}`, `Ciudad: ${datos.ciudad}`);
   if (datos.direccion) partes.push(`Dirección: ${datos.direccion}`);
   if (datos.notas) partes.push(`Notas: ${datos.notas}`);
   partes.push('', 'Quedo atenta(o) para acordar el pago y el envío. ¡Gracias!');
@@ -1075,19 +1159,21 @@ function armarMensajePedido(datos) {
 
 function iniciarCarrito() {
   if (!$('#miCarrito')) return;
+  $('#miCarrito').addEventListener('show.bs.offcanvas', despertarServidor);
 
   // Datos del último pedido (para no escribirlos otra vez)
   const guardados = almacen.leer(CLAVE_DATOS_PEDIDO, {});
   const campos = {
     nombre: $('#carritoNombre'),
+    telefono: $('#carritoTelefono'),
     ciudad: $('#carritoCiudad'),
     direccion: $('#carritoDireccion'),
     notas: $('#carritoNotas')
   };
-  ['nombre', 'ciudad', 'direccion'].forEach((clave) => {
+  ['nombre', 'telefono', 'ciudad', 'direccion'].forEach((clave) => {
     if (campos[clave] && typeof guardados[clave] === 'string') campos[clave].value = guardados[clave];
   });
-  [campos.nombre, campos.ciudad].forEach((campo) => {
+  [campos.nombre, campos.telefono, campos.ciudad].forEach((campo) => {
     campo.addEventListener('input', () => campo.classList.remove('is-invalid'));
   });
 
@@ -1101,35 +1187,89 @@ function iniciarCarrito() {
     else if (quitar) quitarDelCarrito(quitar.dataset.quitarCarrito);
   });
 
-  $('#formPedido').addEventListener('submit', (evento) => {
+  $('#formPedido').addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const error = $('#errorPedido');
     const datos = {
       nombre: campos.nombre.value.trim(),
+      telefono: campos.telefono.value.trim(),
       ciudad: campos.ciudad.value.trim(),
       direccion: campos.direccion.value.trim(),
       notas: campos.notas.value.trim()
     };
 
+    const telefonoValido = /^\+?[0-9 ()-]{7,20}$/.test(datos.telefono);
     const faltan = [];
     campos.nombre.classList.toggle('is-invalid', !datos.nombre);
+    campos.telefono.classList.toggle('is-invalid', !telefonoValido);
     campos.ciudad.classList.toggle('is-invalid', !datos.ciudad);
     if (!datos.nombre) faltan.push('tu nombre');
+    if (!telefonoValido) faltan.push('un teléfono válido');
     if (!datos.ciudad) faltan.push('tu ciudad');
-    if (!$('#carritoDatos').checked) faltan.push('aceptar el uso de tus datos');
-
+    if (!$('#carritoDatos').checked) faltan.push('aceptar la política de privacidad');
     if (carrito.length === 0) faltan.push('al menos un producto');
-    if (faltan.length > 0) {
-      error.textContent = `Para enviar tu pedido falta: ${unirLista(faltan)}.`;
+    if (carrito.some((item) => buscarProducto(item.id).agotado)) faltan.push('quitar los productos agotados');
+
+    const mostrarError = (texto) => {
+      error.textContent = texto;
       error.classList.remove('d-none');
+    };
+    if (faltan.length > 0) {
+      mostrarError(`Para enviar tu pedido falta: ${unirLista(faltan)}.`);
       return;
     }
     error.classList.add('d-none');
+    almacen.guardar(CLAVE_DATOS_PEDIDO, { nombre: datos.nombre, telefono: datos.telefono, ciudad: datos.ciudad, direccion: datos.direccion });
 
-    almacen.guardar(CLAVE_DATOS_PEDIDO, { nombre: datos.nombre, ciudad: datos.ciudad, direccion: datos.direccion });
-    datos.codigo = codigoPedido();
-    window.open(enlaceWhatsapp(armarMensajePedido(datos)), '_blank', 'noopener');
-    mostrarAviso(`Pedido ${datos.codigo} listo en WhatsApp. ¡Solo falta enviarlo!`, 'fa-brands fa-whatsapp');
+    // Sin servidor configurado: el mensaje se arma aquí mismo
+    if (!API_URL) {
+      datos.codigo = codigoPedido();
+      window.open(enlaceWhatsapp(armarMensajePedido(datos)), '_blank', 'noopener');
+      mostrarAviso(`Pedido ${datos.codigo} listo en WhatsApp. ¡Solo falta enviarlo!`, 'fa-brands fa-whatsapp');
+      return;
+    }
+
+    // La pestaña se abre ya (si se abre después de esperar, el navegador la bloquea)
+    const pestana = window.open('', '_blank');
+    const boton = evento.submitter || $('#formPedido button[type="submit"]');
+    const textoBoton = boton.innerHTML;
+    boton.disabled = true;
+    boton.textContent = 'Registrando tu pedido...';
+
+    let enlace;
+    let codigo;
+    try {
+      const respuesta = await pedirApi('/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...datos, items: carrito.map(({ id, cantidad }) => ({ id, cantidad })) })
+      }, 25);
+      enlace = respuesta.enlace || enlaceWhatsapp(respuesta.mensaje);
+      codigo = respuesta.codigo;
+    } catch (fallo) {
+      if (fallo.estado && fallo.estado < 500) {
+        // Datos inválidos o un producto sin unidades: se avisa y no se abre WhatsApp
+        if (pestana) pestana.close();
+        mostrarError(fallo.message);
+        actualizarDesdeApi();
+        boton.disabled = false;
+        boton.innerHTML = textoBoton;
+        return;
+      }
+      // Servidor caído o lento: el pedido igual llega por WhatsApp
+      codigo = codigoPedido();
+      enlace = enlaceWhatsapp(armarMensajePedido({ ...datos, codigo }));
+    }
+
+    boton.disabled = false;
+    boton.innerHTML = textoBoton;
+    if (pestana) {
+      pestana.opener = null;
+      pestana.location.href = enlace;
+    } else {
+      window.location.href = enlace;
+    }
+    mostrarAviso(`Pedido ${codigo} listo en WhatsApp. ¡Solo falta enviarlo!`, 'fa-brands fa-whatsapp');
   });
 
   $('#vaciarCarrito').addEventListener('click', () => {
@@ -1172,7 +1312,9 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
   }, [imagen, etiqueta, botonFavorito]);
 
   // Con precio: se puede agregar al carrito. Sin precio: se consulta.
-  const botonPrincipal = producto.precio
+  const botonPrincipal = producto.agotado
+    ? crear('button', { clase: 'btn btn-morado btn-sm', texto: 'Agotado', atributos: { type: 'button', disabled: '' } })
+    : producto.precio
     ? crear('button', {
       clase: 'btn btn-morado btn-sm',
       atributos: { type: 'button', 'data-agregar-carrito': producto.id, 'aria-label': `Agregar ${producto.nombreCorto} al carrito` }
@@ -1493,7 +1635,9 @@ function abrirDetalle(id) {
     barra,
     panel,
     crear('div', { clase: 'd-flex flex-wrap gap-2 mt-4' }, [
-      producto.precio
+      producto.agotado
+        ? crear('button', { clase: 'btn btn-morado', texto: 'Agotado por ahora', atributos: { type: 'button', disabled: '' } })
+        : producto.precio
         ? crear('button', {
           clase: 'btn btn-morado',
           atributos: { type: 'button', 'data-agregar-carrito': producto.id }
@@ -1551,7 +1695,7 @@ function iniciarDelegacion() {
     }
     const pasarLista = evento.target.closest('#listaAlCarrito');
     if (pasarLista) {
-      miLista.filter((id) => buscarProducto(id).precio).forEach((id) => agregarAlCarrito(id, 1, false));
+      miLista.filter((id) => buscarProducto(id).precio && !buscarProducto(id).agotado).forEach((id) => agregarAlCarrito(id, 1, false));
       mostrarAviso('Tu lista se agregó al carrito', 'fa-solid fa-bag-shopping');
       return;
     }
@@ -2477,6 +2621,49 @@ function iniciarGaleria() {
 /* --------------------------------------------------------------------------
    17. INICIO: se ejecuta cuando el HTML terminó de cargar
    -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   DATOS FRESCOS DEL SERVIDOR
+   Se piden después de dibujar la página; si cambiaron, se vuelve a dibujar
+   lo que depende de ellos.
+   -------------------------------------------------------------------------- */
+async function actualizarDesdeApi() {
+  if (!API_URL) return;
+  let datos;
+  try {
+    datos = await pedirApi('/catalogo', {}, 60);
+  } catch (error) {
+    return; // sin conexión: se quedan los datos que ya se ven
+  }
+  despertado = true;
+  almacen.guardar(CLAVE_CATALOGO, datos);
+  const firma = JSON.stringify(datos.productos) + JSON.stringify(datos.combinaciones) + JSON.stringify(datos.categorias);
+  if (firma === catalogoAplicado) return;
+  aplicarCatalogo(datos);
+  refrescarVistas();
+}
+
+function refrescarVistas() {
+  // Se quitan de la lista y del carrito los productos que ya no existen
+  miLista = miLista.filter((id) => buscarProducto(id));
+  almacen.guardar(CLAVE_LISTA, miLista);
+  carrito = carrito.filter((item) => buscarProducto(item.id));
+  guardarCarrito();
+
+  const destacados = $('#destacados');
+  if (destacados) {
+    destacados.replaceChildren();
+    PRODUCTOS.filter((producto) => producto.destacado).forEach((producto) => destacados.append(crearTarjetaProducto(producto)));
+  }
+  if (estadoCatalogo.activo) {
+    if (!CATEGORIAS[estadoCatalogo.categoria]) estadoCatalogo.categoria = 'todos';
+    renderizarCatalogo();
+  }
+  const ritualVisible = $('[data-ritual].activo')?.dataset.ritual || $('[data-agregar-ritual]')?.dataset.agregarRitual;
+  if ($('#ritualActivo') && COMBINACIONES.length) mostrarRitual(buscarCombinacion(ritualVisible) || COMBINACIONES[0]);
+  actualizarVistasLista(false);
+  actualizarVistasCarrito(false);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   iniciarTema();
   iniciarNavegacion();
@@ -2492,4 +2679,5 @@ document.addEventListener('DOMContentLoaded', () => {
   cargarClima();        // asíncrona: no detiene el resto de la página
   actualizarAnio();
   iniciarAnimaciones(); // al final, para incluir los elementos creados con JS
+  actualizarDesdeApi(); // datos frescos del panel de administración (si hay servidor)
 });

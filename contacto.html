@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Contacto, preguntas frecuentes y formulario de consulta de Divina Selva Jáshnan.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Divina Selva Jáshnan">
+  <meta property="og:title" content="Contacto | Divina Selva Jáshnan">
+  <meta property="og:description" content="Contacto, preguntas frecuentes y formulario de consulta de Divina Selva Jáshnan.">
+  <meta property="og:url" content="https://davidluna1125.github.io/divina-selva-jashnan/contacto.html">
+  <meta property="og:image" content="https://davidluna1125.github.io/divina-selva-jashnan/img/compartir.jpg">
+  <meta property="og:locale" content="es_CO">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#7E1A62">
   <title>Contacto | Divina Selva Jáshnan</title>
   <link rel="icon" type="image/png" href="img/favicon.png">
@@ -236,6 +244,7 @@
             <li><a href="nosotros.html">Nosotros</a></li>
             <li><a href="galeria.html">Catálogo</a></li>
             <li><a href="contacto.html">Contacto y preguntas</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
           </ul>
         </div>
         <div class="col-lg-5 col-md-12">
@@ -291,6 +300,10 @@
             <input type="text" class="form-control" id="carritoNombre" autocomplete="name" maxlength="80" required>
           </div>
           <div class="mb-2">
+            <label class="form-label" for="carritoTelefono">Teléfono o WhatsApp *</label>
+            <input type="tel" class="form-control" id="carritoTelefono" autocomplete="tel" inputmode="tel" maxlength="20" required>
+          </div>
+          <div class="mb-2">
             <label class="form-label" for="carritoCiudad">Ciudad o municipio *</label>
             <input type="text" class="form-control" id="carritoCiudad" autocomplete="address-level2" maxlength="60" required>
           </div>
@@ -304,7 +317,7 @@
           </div>
           <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="carritoDatos" required>
-            <label class="form-check-label small" for="carritoDatos">Acepto que Divina Selva Jáshnan use estos datos solo para gestionar mi pedido.</label>
+            <label class="form-check-label small" for="carritoDatos">Acepto que Divina Selva Jáshnan use estos datos solo para gestionar mi pedido, según la <a href="privacidad.html" target="_blank">política de privacidad</a>.</label>
           </div>
           <p class="small text-danger d-none" id="errorPedido" role="alert"></p>
           <div class="d-grid gap-2">
