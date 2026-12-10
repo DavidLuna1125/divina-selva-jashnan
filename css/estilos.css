@@ -785,6 +785,42 @@ main { flex: 1 0 auto; }
 
 .resumen-lista { border-top: 1px solid var(--lila-suave); padding-top: 1rem; margin-top: auto; }
 
+/* Carrito de compras */
+.item-carrito { align-items: flex-start; }
+.item-carrito .btn-quitar { width: 34px; height: 34px; }
+.cantidad-carrito {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--lila-suave);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cantidad-carrito button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--superficie);
+  color: var(--morado);
+  font-size: .75rem;
+  transition: background-color var(--transicion), color var(--transicion);
+}
+.cantidad-carrito button:hover:not(:disabled) { background: var(--morado); color: var(--blanco); }
+.cantidad-carrito button:disabled { opacity: .4; }
+.cantidad-carrito span { min-width: 2rem; text-align: center; font-weight: 700; }
+.cupon-carrito { margin-bottom: 1rem; }
+.totales-carrito {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .25rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--lila-suave);
+}
+.totales-carrito dt { font-weight: 400; }
+.totales-carrito dd { margin: 0; text-align: right; }
+.totales-carrito .total { font-weight: 700; font-size: 1.1rem; color: var(--morado); }
+.totales-carrito p { grid-column: 1 / -1; }
+
 /* --------------------------------------------------------------------------
    10. Rituales de la selva (catálogo): pasos interactivos y temporizador
    -------------------------------------------------------------------------- */

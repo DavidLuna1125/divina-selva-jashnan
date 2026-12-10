@@ -625,6 +625,21 @@ const COMBINACIONES = [
 ];
 
 /* --------------------------------------------------------------------------
+   CUPONES DE DESCUENTO DEL CARRITO
+   --------------------------------------------------------------------------
+   - codigo: lo que el cliente escribe (sin importar mayúsculas)
+   - tipo: 'porcentaje' (valor = % de descuento) o 'valor' (valor = pesos)
+   - minimo: compra mínima en pesos para que aplique (0 = sin mínimo)
+   - vence: último día válido 'AAAA-MM-DD' (null = no vence)
+   - activo: false lo apaga sin borrarlo
+   Versión beta: los cupones viven en este archivo público, así que la tienda
+   confirma el descuento en el chat de WhatsApp antes de cobrar.
+   -------------------------------------------------------------------------- */
+const CUPONES = [
+  { codigo: 'SELVA10', tipo: 'porcentaje', valor: 10, minimo: 0, vence: null, activo: false }
+];
+
+/* --------------------------------------------------------------------------
    2. UTILIDADES
    -------------------------------------------------------------------------- */
 const $ = (selector, contexto = document) => contexto.querySelector(selector);
@@ -907,6 +922,352 @@ function iniciarListaInteres() {
 }
 
 /* --------------------------------------------------------------------------
+   4B. CARRITO DE COMPRAS (localStorage + pedido por WhatsApp)
+   --------------------------------------------------------------------------
+   El carrito guarda solo { id, cantidad }; el precio se toma siempre del
+   arreglo PRODUCTOS, así un precio cambiado en el catálogo se refleja solo.
+   -------------------------------------------------------------------------- */
+const CLAVE_CARRITO = 'divinaSelva:carrito';
+const CLAVE_CUPON = 'divinaSelva:cupon';
+const CLAVE_DATOS_PEDIDO = 'divinaSelva:datosPedido';
+const MAX_POR_PRODUCTO = 20;
+
+let carrito = almacen.leer(CLAVE_CARRITO, []);
+if (!Array.isArray(carrito)) carrito = [];
+carrito = carrito
+  .filter((item) => item && buscarProducto(item.id))
+  .map((item) => ({ id: item.id, cantidad: Math.min(Math.max(parseInt(item.cantidad, 10) || 1, 1), MAX_POR_PRODUCTO) }));
+
+let cuponAplicado = almacen.leer(CLAVE_CUPON, null);
+
+const guardarCarrito = () => almacen.guardar(CLAVE_CARRITO, carrito);
+const unidadesCarrito = () => carrito.reduce((suma, item) => suma + item.cantidad, 0);
+const buscarCupon = (codigo) => CUPONES.find((cupon) => cupon.codigo.toUpperCase() === String(codigo || '').trim().toUpperCase());
+
+function agregarAlCarrito(id, cantidad = 1, avisar = true) {
+  const producto = buscarProducto(id);
+  if (!producto) return;
+
+  const item = carrito.find((linea) => linea.id === id);
+  if (item) {
+    item.cantidad = Math.min(item.cantidad + cantidad, MAX_POR_PRODUCTO);
+  } else {
+    carrito.push({ id, cantidad: Math.min(cantidad, MAX_POR_PRODUCTO) });
+  }
+
+  guardarCarrito();
+  if (avisar) mostrarAviso(`${producto.nombreCorto} se agregó al carrito`, 'fa-solid fa-bag-shopping');
+  actualizarVistasCarrito(true);
+}
+
+function cambiarCantidad(id, cambio) {
+  const item = carrito.find((linea) => linea.id === id);
+  if (!item) return;
+  item.cantidad += cambio;
+  if (item.cantidad < 1) {
+    quitarDelCarrito(id);
+    return;
+  }
+  item.cantidad = Math.min(item.cantidad, MAX_POR_PRODUCTO);
+  guardarCarrito();
+  actualizarVistasCarrito(false);
+}
+
+function quitarDelCarrito(id) {
+  const producto = buscarProducto(id);
+  carrito = carrito.filter((linea) => linea.id !== id);
+  guardarCarrito();
+  if (producto) mostrarAviso(`${producto.nombreCorto} se quitó del carrito`, 'fa-solid fa-xmark');
+  actualizarVistasCarrito(true);
+}
+
+function agregarRitualAlCarrito(idCombinacion) {
+  const combinacion = buscarCombinacion(idCombinacion);
+  if (!combinacion) return;
+  combinacion.pasos.forEach((paso) => agregarAlCarrito(paso.producto, 1, false));
+  mostrarAviso(`El ${combinacion.nombre} se agregó al carrito`, 'fa-solid fa-bag-shopping');
+}
+
+// Revisa si un cupón sirve para el subtotal actual. Devuelve { valido, motivo }
+function revisarCupon(cupon, subtotal) {
+  if (!cupon || !cupon.activo) return { valido: false, motivo: 'Este cupón no existe o ya no está activo.' };
+  if (cupon.vence) {
+    const hoy = new Date().toISOString().slice(0, 10);
+    if (hoy > cupon.vence) return { valido: false, motivo: 'Este cupón ya venció.' };
+  }
+  if (cupon.minimo && subtotal < cupon.minimo) {
+    return { valido: false, motivo: `Este cupón aplica en compras desde ${formatoPrecio(cupon.minimo)}.` };
+  }
+  return { valido: true, motivo: '' };
+}
+
+// Calcula todas las cifras del carrito en un solo lugar
+function calcularCarrito() {
+  const lineas = carrito.map((item) => {
+    const producto = buscarProducto(item.id);
+    const precio = producto.precio || 0;
+    const anterior = producto.precioAnterior && producto.precioAnterior > precio ? producto.precioAnterior : precio;
+    return { producto, cantidad: item.cantidad, subtotal: precio * item.cantidad, ahorro: (anterior - precio) * item.cantidad };
+  });
+
+  const subtotal = lineas.reduce((suma, linea) => suma + linea.subtotal, 0);
+  const ahorro = lineas.reduce((suma, linea) => suma + linea.ahorro, 0);
+  const sinPrecio = lineas.filter((linea) => !linea.producto.precio).length;
+
+  const cupon = cuponAplicado ? buscarCupon(cuponAplicado) : null;
+  const revision = revisarCupon(cupon, subtotal);
+  let descuento = 0;
+  if (cupon && revision.valido) {
+    descuento = cupon.tipo === 'porcentaje' ? Math.round(subtotal * cupon.valor / 100) : cupon.valor;
+    descuento = Math.min(descuento, subtotal);
+  }
+
+  return { lineas, subtotal, ahorro, sinPrecio, cupon: revision.valido ? cupon : null, motivoCupon: revision.motivo, descuento, total: subtotal - descuento };
+}
+
+function textoCupon(cupon) {
+  return cupon.tipo === 'porcentaje' ? `${cupon.valor}%` : formatoPrecio(cupon.valor);
+}
+
+function actualizarVistasCarrito(animar = false) {
+  const unidades = unidadesCarrito();
+
+  $$('[data-contador-carrito]').forEach((contador) => {
+    contador.textContent = unidades;
+    contador.classList.toggle('vacio', unidades === 0);
+    if (animar) {
+      contador.classList.remove('salta');
+      void contador.offsetWidth;
+      contador.classList.add('salta');
+    }
+  });
+
+  renderizarPanelCarrito();
+}
+
+function renderizarPanelCarrito() {
+  const contenedor = $('#carritoItems');
+  const resumen = $('#resumenCarrito');
+  if (!contenedor || !resumen) return;
+
+  contenedor.replaceChildren();
+
+  if (carrito.length === 0) {
+    contenedor.append(
+      crear('div', { clase: 'lista-vacia' }, [
+        icono('fa-solid fa-bag-shopping d-block'),
+        crear('p', { clase: 'fw-semibold mb-1', texto: 'Tu carrito está vacío' }),
+        crear('p', { clase: 'small mb-3', texto: 'Agrega productos desde el catálogo para armar tu pedido.' }),
+        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ir al catálogo', atributos: { href: 'galeria.html' } })
+      ])
+    );
+    resumen.classList.add('d-none');
+    return;
+  }
+
+  const cuentas = calcularCarrito();
+
+  cuentas.lineas.forEach(({ producto, cantidad, subtotal }) => {
+    const control = crear('div', { clase: 'cantidad-carrito', atributos: { role: 'group', 'aria-label': `Cantidad de ${producto.nombreCorto}` } }, [
+      crear('button', {
+        atributos: { type: 'button', 'data-restar': producto.id, 'aria-label': `Quitar una unidad de ${producto.nombreCorto}` }
+      }, [icono('fa-solid fa-minus')]),
+      crear('span', { texto: String(cantidad), atributos: { 'aria-live': 'polite' } }),
+      crear('button', {
+        atributos: { type: 'button', 'data-sumar': producto.id, 'aria-label': `Agregar una unidad de ${producto.nombreCorto}`, ...(cantidad >= MAX_POR_PRODUCTO ? { disabled: '' } : {}) }
+      }, [icono('fa-solid fa-plus')])
+    ]);
+
+    contenedor.append(crear('div', { clase: 'item-lista item-carrito' }, [
+      crear('img', { atributos: { src: producto.imagen, alt: '', loading: 'lazy' } }),
+      crear('div', { clase: 'flex-grow-1' }, [
+        crear('h4', { texto: producto.nombre }),
+        crear('small', {
+          clase: 'd-block mb-2',
+          texto: producto.precio
+            ? [formatoPrecio(producto.precio), producto.gramaje].filter(Boolean).join(' · ')
+            : 'Precio a consultar'
+        }),
+        crear('div', { clase: 'd-flex align-items-center justify-content-between gap-2' }, [
+          control,
+          crear('strong', { clase: 'small', texto: producto.precio ? formatoPrecio(subtotal) : '' })
+        ])
+      ]),
+      crear('button', {
+        clase: 'btn-quitar',
+        atributos: { type: 'button', 'data-quitar-carrito': producto.id, 'aria-label': `Quitar ${producto.nombreCorto} del carrito` }
+      }, [icono('fa-solid fa-xmark')])
+    ]));
+  });
+
+  // Totales
+  const totales = $('#totalesCarrito');
+  const fila = (termino, valor, clase = '') => [
+    crear('dt', { clase, texto: termino }),
+    crear('dd', { clase, texto: valor })
+  ];
+  totales.replaceChildren(...fila('Subtotal', formatoPrecio(cuentas.subtotal)));
+  if (cuentas.cupon) {
+    totales.append(...fila(`Cupón ${cuentas.cupon.codigo} (${textoCupon(cuentas.cupon)})`, `-${formatoPrecio(cuentas.descuento)}`, 'text-verde'));
+  }
+  totales.append(...fila('Total', formatoPrecio(cuentas.total), 'total'));
+  if (cuentas.ahorro > 0) {
+    totales.append(crear('p', { clase: 'small text-verde mb-0 mt-1', texto: `Ahorras ${formatoPrecio(cuentas.ahorro)} frente al precio anterior.` }));
+  }
+  if (cuentas.sinPrecio > 0) {
+    totales.append(crear('p', { clase: 'small text-suave mb-0 mt-1', texto: `${cuentas.sinPrecio} producto(s) con precio a consultar no están en el total.` }));
+  }
+  totales.append(crear('p', { clase: 'small text-suave mb-0 mt-1', texto: 'El costo del envío se acuerda por WhatsApp.' }));
+
+  // Estado del cupón
+  const mensaje = $('#mensajeCupon');
+  const campo = $('#carritoCupon');
+  if (cuentas.cupon) {
+    mensaje.className = 'small mt-1 mb-0 text-verde';
+    mensaje.replaceChildren(
+      document.createTextNode(`Cupón ${cuentas.cupon.codigo} aplicado. `),
+      crear('button', { clase: 'btn btn-link btn-sm p-0 align-baseline', texto: 'Quitar', atributos: { type: 'button', id: 'quitarCupon' } })
+    );
+    if (campo && !campo.value) campo.value = cuentas.cupon.codigo;
+  } else if (cuponAplicado) {
+    mensaje.className = 'small mt-1 mb-0 text-danger';
+    mensaje.textContent = cuentas.motivoCupon;
+  } else {
+    mensaje.textContent = '';
+  }
+
+  resumen.classList.remove('d-none');
+}
+
+// Código corto para identificar el pedido en el chat, por ejemplo DS-261210-K4F
+function codigoPedido() {
+  const fecha = new Date();
+  const dia = [fecha.getFullYear() % 100, fecha.getMonth() + 1, fecha.getDate()].map((n) => String(n).padStart(2, '0')).join('');
+  const letras = Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X');
+  return `DS-${dia}-${letras}`;
+}
+
+function armarMensajePedido(datos) {
+  const cuentas = calcularCarrito();
+  const lineas = cuentas.lineas.map(({ producto, cantidad, subtotal }) => {
+    const detalle = [producto.gramaje, producto.precio ? formatoPrecio(subtotal) : 'precio a consultar'].filter(Boolean).join(' · ');
+    return `• ${cantidad} x ${producto.nombre} (${detalle})`;
+  });
+
+  const partes = [
+    `Hola, Divina Selva Jáshnan. Quiero hacer este pedido (${datos.codigo}):`,
+    '',
+    ...lineas,
+    '',
+    `Subtotal: ${formatoPrecio(cuentas.subtotal)}`
+  ];
+  if (cuentas.cupon) partes.push(`Cupón ${cuentas.cupon.codigo} (${textoCupon(cuentas.cupon)}): -${formatoPrecio(cuentas.descuento)}`);
+  partes.push(`Total: ${formatoPrecio(cuentas.total)}`);
+  if (cuentas.sinPrecio > 0) partes.push(`(${cuentas.sinPrecio} producto(s) con precio a consultar)`);
+  partes.push('', `Nombre: ${datos.nombre}`, `Ciudad: ${datos.ciudad}`);
+  if (datos.direccion) partes.push(`Dirección: ${datos.direccion}`);
+  if (datos.notas) partes.push(`Notas: ${datos.notas}`);
+  partes.push('', 'Quedo atenta(o) para acordar el pago y el envío. ¡Gracias!');
+  return partes.join('\n');
+}
+
+function iniciarCarrito() {
+  if (!$('#miCarrito')) return;
+
+  // Datos del último pedido (para no escribirlos otra vez)
+  const guardados = almacen.leer(CLAVE_DATOS_PEDIDO, {});
+  const campos = {
+    nombre: $('#carritoNombre'),
+    ciudad: $('#carritoCiudad'),
+    direccion: $('#carritoDireccion'),
+    notas: $('#carritoNotas')
+  };
+  ['nombre', 'ciudad', 'direccion'].forEach((clave) => {
+    if (campos[clave] && typeof guardados[clave] === 'string') campos[clave].value = guardados[clave];
+  });
+  [campos.nombre, campos.ciudad].forEach((campo) => {
+    campo.addEventListener('input', () => campo.classList.remove('is-invalid'));
+  });
+
+  // Botones dentro del panel: sumar, restar, quitar, quitar cupón
+  $('#miCarrito').addEventListener('click', (evento) => {
+    const sumar = evento.target.closest('[data-sumar]');
+    const restar = evento.target.closest('[data-restar]');
+    const quitar = evento.target.closest('[data-quitar-carrito]');
+    if (sumar) cambiarCantidad(sumar.dataset.sumar, 1);
+    else if (restar) cambiarCantidad(restar.dataset.restar, -1);
+    else if (quitar) quitarDelCarrito(quitar.dataset.quitarCarrito);
+    else if (evento.target.closest('#quitarCupon')) {
+      cuponAplicado = null;
+      almacen.borrar(CLAVE_CUPON);
+      $('#carritoCupon').value = '';
+      actualizarVistasCarrito(false);
+    }
+  });
+
+  $('#formCupon').addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const codigo = $('#carritoCupon').value.trim();
+    if (!codigo) return;
+    const cupon = buscarCupon(codigo);
+    const revision = revisarCupon(cupon, calcularCarrito().subtotal);
+    if (revision.valido) {
+      cuponAplicado = cupon.codigo;
+      almacen.guardar(CLAVE_CUPON, cuponAplicado);
+      mostrarAviso(`Cupón ${cupon.codigo} aplicado`, 'fa-solid fa-tag');
+      actualizarVistasCarrito(false);
+    } else {
+      const mensaje = $('#mensajeCupon');
+      mensaje.className = 'small mt-1 mb-0 text-danger';
+      mensaje.textContent = revision.motivo;
+    }
+  });
+
+  $('#formPedido').addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const error = $('#errorPedido');
+    const datos = {
+      nombre: campos.nombre.value.trim(),
+      ciudad: campos.ciudad.value.trim(),
+      direccion: campos.direccion.value.trim(),
+      notas: campos.notas.value.trim()
+    };
+
+    const faltan = [];
+    campos.nombre.classList.toggle('is-invalid', !datos.nombre);
+    campos.ciudad.classList.toggle('is-invalid', !datos.ciudad);
+    if (!datos.nombre) faltan.push('tu nombre');
+    if (!datos.ciudad) faltan.push('tu ciudad');
+    if (!$('#carritoDatos').checked) faltan.push('aceptar el uso de tus datos');
+
+    if (carrito.length === 0) faltan.push('al menos un producto');
+    if (faltan.length > 0) {
+      error.textContent = `Para enviar tu pedido falta: ${unirLista(faltan)}.`;
+      error.classList.remove('d-none');
+      return;
+    }
+    error.classList.add('d-none');
+
+    almacen.guardar(CLAVE_DATOS_PEDIDO, { nombre: datos.nombre, ciudad: datos.ciudad, direccion: datos.direccion });
+    datos.codigo = codigoPedido();
+    window.open(enlaceWhatsapp(armarMensajePedido(datos)), '_blank', 'noopener');
+    mostrarAviso(`Pedido ${datos.codigo} listo en WhatsApp. ¡Solo falta enviarlo!`, 'fa-brands fa-whatsapp');
+  });
+
+  $('#vaciarCarrito').addEventListener('click', () => {
+    carrito = [];
+    guardarCarrito();
+    cuponAplicado = null;
+    almacen.borrar(CLAVE_CUPON);
+    $('#carritoCupon').value = '';
+    actualizarVistasCarrito(true);
+    mostrarAviso('Tu carrito quedó vacío', 'fa-solid fa-trash-can');
+  });
+
+  actualizarVistasCarrito(false);
+}
+
+/* --------------------------------------------------------------------------
    5. TARJETAS DE PRODUCTO (createElement)
    -------------------------------------------------------------------------- */
 function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
@@ -935,16 +1296,24 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
     atributos: { 'data-ver-producto': producto.id, role: 'presentation', style: 'cursor:pointer' }
   }, [imagen, etiqueta, botonFavorito]);
 
-  const acciones = crear('div', { clase: 'producto-acciones' }, [
-    crear('button', {
+  // Con precio: se puede agregar al carrito. Sin precio: se consulta.
+  const botonPrincipal = producto.precio
+    ? crear('button', {
       clase: 'btn btn-morado btn-sm',
-      texto: 'Ver detalle',
-      atributos: { type: 'button', 'data-ver-producto': producto.id }
-    }),
-    crear('a', {
-      clase: 'btn btn-contorno-morado btn-sm',
+      atributos: { type: 'button', 'data-agregar-carrito': producto.id, 'aria-label': `Agregar ${producto.nombreCorto} al carrito` }
+    }, [icono('fa-solid fa-bag-shopping me-2'), document.createTextNode('Agregar')])
+    : crear('a', {
+      clase: 'btn btn-morado btn-sm',
       texto: 'Consultar',
       atributos: { href: `contacto.html?producto=${producto.id}` }
+    });
+
+  const acciones = crear('div', { clase: 'producto-acciones' }, [
+    botonPrincipal,
+    crear('button', {
+      clase: 'btn btn-contorno-morado btn-sm',
+      texto: 'Ver detalle',
+      atributos: { type: 'button', 'data-ver-producto': producto.id }
     })
   ]);
 
@@ -1249,9 +1618,15 @@ function abrirDetalle(id) {
     barra,
     panel,
     crear('div', { clase: 'd-flex flex-wrap gap-2 mt-4' }, [
+      producto.precio
+        ? crear('button', {
+          clase: 'btn btn-morado',
+          atributos: { type: 'button', 'data-agregar-carrito': producto.id }
+        }, [icono('fa-solid fa-bag-shopping me-2'), document.createTextNode('Agregar al carrito')])
+        : null,
       botonLista,
       crear('a', {
-        clase: 'btn btn-morado',
+        clase: producto.precio ? 'btn btn-contorno-morado' : 'btn btn-morado',
         texto: 'Consultar este producto',
         atributos: { href: `contacto.html?producto=${producto.id}` }
       })
@@ -1286,14 +1661,34 @@ function iniciarDelegacion() {
       return;
     }
 
-    // 2) Quitar desde el panel "Mi lista"
+    // 2) Agregar al carrito (tarjetas, ficha de producto y rituales)
+    const agregar = evento.target.closest('[data-agregar-carrito]');
+    if (agregar) {
+      evento.preventDefault();
+      evento.stopPropagation();
+      agregarAlCarrito(agregar.dataset.agregarCarrito);
+      return;
+    }
+    const ritual = evento.target.closest('[data-agregar-ritual]');
+    if (ritual) {
+      agregarRitualAlCarrito(ritual.dataset.agregarRitual);
+      return;
+    }
+    const pasarLista = evento.target.closest('#listaAlCarrito');
+    if (pasarLista) {
+      miLista.filter((id) => buscarProducto(id).precio).forEach((id) => agregarAlCarrito(id, 1, false));
+      mostrarAviso('Tu lista se agregó al carrito', 'fa-solid fa-bag-shopping');
+      return;
+    }
+
+    // 3) Quitar desde el panel "Mi lista"
     const quitar = evento.target.closest('[data-quitar]');
     if (quitar) {
       alternarEnLista(quitar.dataset.quitar);
       return;
     }
 
-    // 3) Ver detalle (botón o imagen de la tarjeta)
+    // 4) Ver detalle (botón o imagen de la tarjeta)
     const ver = evento.target.closest('[data-ver-producto]');
     if (ver) abrirDetalle(ver.dataset.verProducto);
   });
@@ -1435,7 +1830,7 @@ function mostrarRitual(combinacion) {
   const idsProductos = combinacion.pasos.map((paso) => paso.producto);
 
   const botonAgregar = crear('button', { clase: 'btn btn-morado', atributos: { type: 'button', 'data-agregar-ritual': combinacion.id } }, [
-    icono('fa-solid fa-heart me-2'), document.createTextNode('Agregar el ritual a mi lista')
+    icono('fa-solid fa-bag-shopping me-2'), document.createTextNode('Agregar el ritual al carrito')
   ]);
 
   const encabezado = crear('div', { clase: 'row align-items-end g-3 mb-4' }, [
@@ -2214,6 +2609,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iniciarIngredientes();
   iniciarDelegacion();
   iniciarListaInteres();
+  iniciarCarrito();
   iniciarCatalogo();
   iniciarGaleria();
   iniciarRituales();
