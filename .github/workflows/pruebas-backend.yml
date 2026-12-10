@@ -1,0 +1,35 @@
+name: Pruebas del backend
+
+on:
+  push:
+    paths: ['backend/**', 'js/script.js', '.github/workflows/pruebas-backend.yml']
+  pull_request:
+    paths: ['backend/**', 'js/script.js', '.github/workflows/pruebas-backend.yml']
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ds
+          POSTGRES_PASSWORD: ds
+          POSTGRES_DB: ds_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ds" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+        env:
+          DATABASE_URL_PRUEBAS: postgresql://ds:ds@localhost:5432/ds_test

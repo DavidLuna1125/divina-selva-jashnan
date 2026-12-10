@@ -1,0 +1,101 @@
+# API y panel de Divina Selva
+
+Servidor en **Node.js 22 + Express 5 + PostgreSQL** (SQL plano con `pg`). Sirve:
+
+- `GET /api/catalogo`, `GET /api/imagenes/:id`, `POST /api/pedidos` y `GET /api/salud` para el sitio público.
+- `/admin`: panel de la administradora (productos, fotos, stock, rituales, pedidos, ventas por fuera, gastos e informes) y del desarrollador (usuarios, bitácora y estado del sistema).
+
+## Seguridad en resumen
+
+Contraseñas con bcrypt, sesión en cookie `HttpOnly` + `SameSite=Strict` (8 horas), bloqueo tras 5 intentos fallidos, límite de peticiones, cabeceras con helmet (CSP estricta), validación de todo lo que entra con zod, verificación de origen en cada cambio, precios siempre recalculados en el servidor y fotos revisadas por su contenido (JPG, PNG o WebP de máximo 2 MB). Cada cambio queda en la bitácora.
+
+## Publicarlo (una sola vez, gratis)
+
+### 1. Base de datos en Neon
+1. Entra a https://neon.tech y crea una cuenta con tu GitHub.
+2. Crea un proyecto llamado `divina-selva`, región **AWS US East 1 (N. Virginia)** (la misma de Render, así responde más rápido).
+3. En **Connect** copia la *connection string* (empieza por `postgresql://` y termina en `sslmode=require`). Guárdala, no la compartas.
+
+### 2. Servidor en Render
+1. Entra a https://render.com y crea una cuenta con tu GitHub.
+2. **New → Blueprint**, elige el repositorio `divina-selva-jashnan`. Render lee `render.yaml` y propone el servicio `divina-selva-api` (plan Free).
+3. Llena las variables que pide:
+   - `DATABASE_URL`: la cadena de Neon.
+   - `PRIMER_CORREO`: tu correo.
+   - `PRIMER_CONTRASENA`: mínimo 12 caracteres, con letras y números.
+4. **Apply**. En el primer arranque el servidor crea las tablas, carga los productos y rituales que hoy están en `js/script.js` (con sus fotos) y crea tu usuario de desarrollador.
+5. Cuando diga *Live*, abre `https://divina-selva-api.onrender.com/api/salud` (si Render te dio otra dirección, usa esa en todos los pasos).
+
+### 3. Usuarios
+1. Entra a `https://divina-selva-api.onrender.com/admin` con tu correo y contraseña.
+2. En **Usuarios** crea el usuario de la dueña con rol **Administradora**.
+3. En Render, **Environment**, borra `PRIMER_CORREO` y `PRIMER_CONTRASENA`.
+
+### 4. Conectar el sitio
+En `js/script.js` pega la dirección del servidor (sin `/` al final):
+
+```js
+const API_URL = 'https://divina-selva-api.onrender.com';
+```
+
+Sube el cambio a `main`. Desde ahí el catálogo, precios, fotos y existencias salen del panel, y los pedidos quedan guardados. Si el servidor no responde, el sitio usa los datos de `script.js` y el pedido igual se envía por WhatsApp.
+
+### 5. Mantenerlo despierto
+Render Free se duerme tras 15 minutos sin visitas (el primer pedido tardaría casi un minuto). En https://cron-job.org crea una tarea gratuita que abra `https://divina-selva-api.onrender.com/api/salud` **cada 14 minutos**.
+
+> Render Free da 750 horas al mes: alcanza para un servicio despierto todo el mes. Neon Free da 0,5 GB, suficiente para miles de pedidos y unas 200 fotos.
+
+### 6. Copias de seguridad
+Una vez al mes, desde tu computador (con `DATABASE_URL` en `backend/.env`):
+
+```bash
+cd backend
+npm install
+npm run respaldo      # guarda backend/respaldos/respaldo-AAAA-MM-DD.json (no se sube a GitHub)
+```
+
+Guarda el archivo en Drive. Neon además permite restaurar la base a cualquier momento de las últimas horas.
+
+## Trabajar en local
+
+Necesitas Node.js 22 y PostgreSQL.
+
+```bash
+cd backend
+cp .env.example .env          # y llena DATABASE_URL y JWT_SECRETO
+npm install
+npm run migrar                # crea las tablas
+npm run sembrar               # carga productos y rituales de js/script.js (--forzar para recargar)
+npm run crear-usuario         # pide nombre, correo, rol y contraseña
+npm run dev                   # http://localhost:3000/admin
+```
+
+Para el sitio, sirve la raíz del repositorio (`python -m http.server 8000`), pon `API_URL = 'http://localhost:3000'` y deja `SITIO_ORIGEN=http://localhost:8000` en `.env`.
+
+### Pruebas
+```bash
+createdb ds_test
+DATABASE_URL_PRUEBAS=postgresql://usuario:clave@localhost:5432/ds_test npm test
+```
+16 pruebas de la API (catálogo, pedidos, roles, cookies, bloqueo, CSRF, stock, fotos, ventas, gastos e informes). GitHub Actions las corre en cada push (`.github/workflows/pruebas-backend.yml`).
+
+## Estructura
+
+```
+backend/
+├── db/esquema.sql          Tablas, restricciones e índices
+├── public/admin/           Panel (HTML + CSS + JS sin frameworks)
+├── scripts/                migrar, sembrar, crear-usuario, respaldo
+├── src/
+│   ├── app.js / servidor.js
+│   ├── middleware/sesion.js
+│   ├── rutas/              publico, autenticacion, admin, desarrollador
+│   └── servicios/          catalogo, pedidos, finanzas
+└── tests/api.test.js
+```
+
+## Modelo de datos
+
+`usuario`, `categoria`, `producto` (+ `producto_beneficio`, `producto_uso`, `ingrediente`, `producto_ingrediente`, `imagen_producto`), `combinacion` + `combinacion_paso` (rituales), `pedido` + `detalle_pedido` (pedidos de la web y ventas por fuera, con `origen`), `gasto`, `info_negocio` y `bitacora`.
+
+Estados de un pedido: PENDIENTE → CONFIRMADO → ENVIADO → ENTREGADO (o CANCELADO). Las existencias se descuentan al confirmar y vuelven si se cancela.

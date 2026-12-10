@@ -20,7 +20,6 @@
    --------------------------------------------------------------------------
    Cada producto tiene:
    - precio: precio actual en pesos colombianos (null = precio a consultar)
-   - precioAnterior: precio antes del descuento (se muestra tachado)
    - completado: lista interna de los campos que NO venían en la descripción
      original de la marca y se redactaron a partir del producto y de fuentes
      generales. No se muestra en la página; sirve para revisarlos.
@@ -49,7 +48,6 @@ const PRODUCTOS = [
     gramaje: '30 g',
     momento: 'Solo en la noche',
     precio: 40000,
-    precioAnterior: null,
     destacado: true,
     resumen: 'Fórmula nutritiva y regeneradora con alta concentración antioxidante (antocianinas, vitamina E y omega 9) para revitalizar la piel durante la noche.',
     beneficios: [
@@ -77,7 +75,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Después del baño',
     precio: 25000,
-    precioAnterior: 30000,
     resumen: 'La riqueza de las mantecas vegetales y el poder de las plantas se unen en una preparación que nutre, suaviza y protege la piel.',
     beneficios: [
       { titulo: 'Nutrición', texto: 'Ayuda a mantener la piel suave y flexible.' },
@@ -104,7 +101,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Después de la jornada',
     precio: 20000,
-    precioAnterior: 25000,
     resumen: 'Elaborado artesanalmente con caléndula, romero, menta y aceites esenciales. Ideal para masajear músculos y articulaciones después de una larga jornada de trabajo o de la actividad física, brindando una agradable sensación de alivio y bienestar.',
     beneficios: [
       { titulo: 'Alivio', texto: 'Brinda una sensación de descanso en músculos y articulaciones cansados.' },
@@ -131,7 +127,6 @@ const PRODUCTOS = [
     gramaje: '50 g',
     momento: 'Cada mañana',
     precio: 20000,
-    precioAnterior: 25000,
     resumen: 'Elaborado con plantas medicinales, aceites esenciales y zinc, ayuda a controlar el mal olor y mantener las axilas frescas, suaves y cuidadas de forma natural.',
     beneficios: [
       { titulo: 'Control del olor', texto: 'El zinc y la arcilla ayudan a neutralizar el mal olor.' },
@@ -158,7 +153,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Cada 2 horas',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Nutrición y suavidad en cada aplicación. Elaborado con açaí y mantecas vegetales, ayuda a hidratar, proteger y revitalizar los labios, y a sanar labios agrietados y resecos por el frío.',
     beneficios: [
       { titulo: 'Hidratación', texto: 'Mantecas vegetales que nutren y suavizan los labios.' },
@@ -184,7 +178,6 @@ const PRODUCTOS = [
     gramaje: '200 g',
     momento: '20 a 30 min antes del lavado',
     precio: 40000,
-    precioAnterior: 45000,
     destacado: true,
     resumen: 'Hecho despacio, honrando la sabiduría de nuestras plantas: una dosis pura de nutrientes con açaí, ajonjolí, ricino, linaza y guayusa, abrazada por hidrolatos y el toque fresco del aceite esencial de romero, para nutrir, devolver la fuerza y cuidar tu cabello.',
     beneficios: [
@@ -214,7 +207,6 @@ const PRODUCTOS = [
     gramaje: '60 g',
     momento: 'Mañana y noche',
     precio: 10000,
-    precioAnterior: null,
     resumen: 'Limpieza botánica suave que exfolia, retira células muertas e impurezas, brindando nutrición e iluminación natural al rostro.',
     beneficios: [
       { titulo: 'Exfoliación vegetal', texto: 'Elimina suavemente impurezas acumuladas.' },
@@ -241,7 +233,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 15000,
-    precioAnterior: 20000,
     destacado: true,
     resumen: 'Jabón con la resina del árbol amazónico de sangre de drago (Croton lechleri), usada por generaciones para cuidar la piel. Hidrata y nutre gracias a sus aceites y mantecas vegetales.',
     beneficios: [
@@ -270,7 +261,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Una combinación natural que purifica y limpia profundamente la piel. El carbón activado ayuda a retirar impurezas y absorber el exceso de grasa, mientras la manzanilla aporta sus propiedades calmantes y suavizantes.',
     beneficios: [
       { titulo: 'Limpieza profunda', texto: 'El carbón activado retira impurezas y absorbe el exceso de grasa.' },
@@ -297,7 +287,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Diario, en la ducha',
     precio: 13000,
-    precioAnterior: 15000,
     resumen: 'Un jabón ritual hecho con el poder vibrante de la canela y la dulzura solar de la naranja. Juntas crean una alquimia que despierta los sentidos, armoniza la energía y deja la piel suave, perfumada y revitalizada.',
     beneficios: [
       { titulo: 'Canela', texto: 'Cálida y estimulante: activa la circulación, combate bacterias y reconforta el cuerpo.' },
@@ -323,7 +312,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 13000,
-    precioAnterior: 15000,
     resumen: 'La combinación del arroz y la miel de abeja brinda un cuidado especial para la piel, ayudando a mantenerla suave, hidratada y con una apariencia luminosa.',
     beneficios: [
       { titulo: 'Limpieza suave', texto: 'Ayuda a retirar impurezas sin maltratar la piel.' },
@@ -351,7 +339,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: '2 a 3 veces por semana',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Jabón exfoliante con semillas de amapola y sábila que renueva la superficie de la piel y la deja hidratada, fresca y con una textura más lisa.',
     beneficios: [
       { titulo: 'Exfoliación', texto: 'Las semillas de amapola ayudan a retirar células muertas de la superficie de la piel.' },
@@ -378,7 +365,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Mañana y noche',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Jabón con cúrcuma, la raíz dorada conocida por su poder antioxidante, para pieles grasas o con tendencia a barritos que buscan una apariencia más limpia, uniforme y luminosa.',
     beneficios: [
       { titulo: 'Control de grasa', texto: 'Ayuda a retirar el exceso de grasa y las impurezas.' },
@@ -405,7 +391,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'En tus rituales de limpieza',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Inspirado en la riqueza botánica de nuestra Amazonía y en los saberes ancestrales que honran las plantas como parte de la vida.',
     beneficios: [
       { titulo: 'Limpieza', texto: 'Limpia suavemente la piel y ayuda a retirar impurezas.' },
@@ -432,7 +417,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Cabello y cuerpo',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Romero: planta medicinal y ancestral, reconocida por su fuerza, aroma y vitalidad. Tradicionalmente asociada con la protección y la renovación, ayuda a cuidar el cabello, revitalizar el cuero cabelludo y brindar frescura a la piel.',
     beneficios: [
       { titulo: 'Cabello', texto: 'Ayuda a cuidar el cabello y revitalizar el cuero cabelludo.' },
@@ -459,7 +443,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: '2 a 3 veces por semana',
     precio: 15000,
-    precioAnterior: 20000,
     resumen: 'Jabón exfoliante con sal marina, canela y anís. La sal renueva y suaviza la piel, la canela aporta calidez y activa la circulación, y el anís regala un aroma dulce que relaja los sentidos.',
     beneficios: [
       { titulo: 'Exfoliación', texto: 'Los cristales de sal marina ayudan a retirar células muertas.' },
@@ -488,7 +471,6 @@ const PRODUCTOS = [
     gramaje: '90 g',
     momento: 'Durante el ritual',
     precio: 7000,
-    precioAnterior: null,
     resumen: 'Vela artesanal a base de ceras naturales y esencia de manzanilla, creada para armonizar el ambiente durante tu ritual.',
     beneficios: [
       { titulo: 'Armonización', texto: 'Crea una atmósfera tranquila e íntima.' },
@@ -513,7 +495,6 @@ const PRODUCTOS = [
     gramaje: '',
     momento: 'Al final del día',
     precio: 25000,
-    precioAnterior: 30000,
     resumen: 'Bruma ancestral, una sinergia herbal de romero, albahaca, anís y menta formulada para liberar tensiones acumuladas y devolverle la serenidad a tu cuerpo, tu mente y tu espacio.',
     beneficios: [
       { titulo: 'Libera tensiones', texto: 'Alivia la carga del día cuando el cansancio o el estrés se sienten pesados.' },
@@ -540,7 +521,6 @@ const PRODUCTOS = [
     gramaje: '10 ml',
     momento: 'Cuando lo necesites',
     precio: 60000,
-    precioAnterior: 65000,
     resumen: 'Esencia ancestral de armonía, amor y buena energía. Desde los saberes transmitidos por nuestras abuelas, la citronela se asocia con la renovación de las energías, la alegría y la apertura del corazón.',
     beneficios: [
       { titulo: 'Buena energía', texto: 'Renueva el ambiente para recibir cada día con pensamientos positivos.' },
@@ -625,6 +605,85 @@ const COMBINACIONES = [
 ];
 
 /* --------------------------------------------------------------------------
+   CONEXIÓN CON EL SERVIDOR (API)
+   --------------------------------------------------------------------------
+   Los datos de arriba son el respaldo: el sitio funciona aunque el servidor
+   esté apagado o dormido. Cuando la API responde, sus datos (los que edita la
+   administradora en el panel) reemplazan a los de este archivo.
+   Después de publicar la API en Render, pega aquí su dirección, por ejemplo:
+   const API_URL = 'https://divina-selva-api.onrender.com';
+   -------------------------------------------------------------------------- */
+const API_URL = '';
+const CLAVE_CATALOGO = 'divinaSelva:catalogo';
+let catalogoAplicado = '';
+
+// Copia los datos de la API dentro de los arreglos que usa todo el sitio
+function aplicarCatalogo(datos) {
+  if (!datos || !Array.isArray(datos.productos) || datos.productos.length === 0) return false;
+
+  const productos = datos.productos.map((producto) => ({
+    ...producto,
+    imagen: producto.imagen || 'img/logo.png',
+    beneficios: producto.beneficios || [],
+    uso: producto.uso || [],
+    ingredientes: producto.ingredientes || [],
+    completado: []
+  }));
+  PRODUCTOS.splice(0, PRODUCTOS.length, ...productos);
+
+  const ids = new Set(productos.map((producto) => producto.id));
+  const combinaciones = (datos.combinaciones || [])
+    .map((combinacion) => ({ ...combinacion, pasos: combinacion.pasos.filter((paso) => ids.has(paso.producto)) }))
+    .filter((combinacion) => combinacion.pasos.length > 0);
+  COMBINACIONES.splice(0, COMBINACIONES.length, ...combinaciones);
+
+  // Categorías: "Todos" primero, luego las del panel y "Mi lista" al final
+  const lista = CATEGORIAS.lista;
+  Object.keys(CATEGORIAS).forEach((clave) => delete CATEGORIAS[clave]);
+  CATEGORIAS.todos = 'Todos';
+  (datos.categorias || []).forEach((categoria) => { CATEGORIAS[categoria.id] = categoria.nombre; });
+  CATEGORIAS.lista = lista;
+
+  if (datos.negocio?.whatsapp) CONTACTO.whatsapp = datos.negocio.whatsapp;
+  if (datos.negocio?.correo) CONTACTO.correo = datos.negocio.correo;
+  catalogoAplicado = JSON.stringify(datos.productos) + JSON.stringify(datos.combinaciones) + JSON.stringify(datos.categorias);
+  return true;
+}
+
+// Al abrir la página se usan los datos de la visita anterior (se ven al instante)
+if (API_URL) {
+  try {
+    aplicarCatalogo(JSON.parse(localStorage.getItem(CLAVE_CATALOGO)));
+  } catch (error) { /* sin datos guardados: se usan los de este archivo */ }
+}
+
+// fetch con tiempo máximo de espera
+async function pedirApi(ruta, opciones = {}, segundos = 60) {
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), segundos * 1000);
+  try {
+    const respuesta = await fetch(`${API_URL}/api${ruta}`, { ...opciones, signal: control.signal });
+    const cuerpo = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+      const error = new Error(cuerpo.detalles?.[0]?.mensaje || cuerpo.error || 'No se pudo completar la solicitud.');
+      error.estado = respuesta.status;
+      throw error;
+    }
+    return cuerpo;
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+// Despierta el servidor (en el plan gratis se duerme tras 15 minutos sin visitas)
+let despertado = false;
+function despertarServidor() {
+  if (!API_URL || despertado) return;
+  despertado = true;
+  pedirApi('/salud', {}, 60).catch(() => { despertado = false; });
+}
+
+/* --------------------------------------------------------------------------
    2. UTILIDADES
    -------------------------------------------------------------------------- */
 const $ = (selector, contexto = document) => contexto.querySelector(selector);
@@ -672,12 +731,6 @@ function crearPrecio(producto) {
     return crear('p', { clase: 'precio' }, [crear('span', { clase: 'precio-consultar', texto: 'Precio a consultar' })]);
   }
   const hijos = [crear('strong', { texto: formatoPrecio(producto.precio) })];
-  if (producto.precioAnterior && producto.precioAnterior > producto.precio) {
-    hijos.push(crear('s', {
-      texto: formatoPrecio(producto.precioAnterior),
-      atributos: { 'aria-label': `Antes ${formatoPrecio(producto.precioAnterior)}` }
-    }));
-  }
   return crear('p', { clase: 'precio' }, hijos);
 }
 
@@ -907,6 +960,329 @@ function iniciarListaInteres() {
 }
 
 /* --------------------------------------------------------------------------
+   4B. CARRITO DE COMPRAS (localStorage + pedido por WhatsApp)
+   --------------------------------------------------------------------------
+   El carrito guarda solo { id, cantidad }; el precio se toma siempre del
+   arreglo PRODUCTOS, así un precio cambiado en el catálogo se refleja solo.
+   -------------------------------------------------------------------------- */
+const CLAVE_CARRITO = 'divinaSelva:carrito';
+const CLAVE_DATOS_PEDIDO = 'divinaSelva:datosPedido';
+const MAX_POR_PRODUCTO = 20;
+
+let carrito = almacen.leer(CLAVE_CARRITO, []);
+if (!Array.isArray(carrito)) carrito = [];
+carrito = carrito
+  .filter((item) => item && buscarProducto(item.id))
+  .map((item) => ({ id: item.id, cantidad: Math.min(Math.max(parseInt(item.cantidad, 10) || 1, 1), MAX_POR_PRODUCTO) }));
+
+const guardarCarrito = () => almacen.guardar(CLAVE_CARRITO, carrito);
+const unidadesCarrito = () => carrito.reduce((suma, item) => suma + item.cantidad, 0);
+
+function agregarAlCarrito(id, cantidad = 1, avisar = true) {
+  const producto = buscarProducto(id);
+  if (!producto) return;
+  if (producto.agotado) {
+    if (avisar) mostrarAviso(`${producto.nombreCorto} está agotado por ahora`, 'fa-solid fa-circle-info');
+    return;
+  }
+
+  const item = carrito.find((linea) => linea.id === id);
+  if (item) {
+    item.cantidad = Math.min(item.cantidad + cantidad, MAX_POR_PRODUCTO);
+  } else {
+    carrito.push({ id, cantidad: Math.min(cantidad, MAX_POR_PRODUCTO) });
+  }
+
+  guardarCarrito();
+  if (avisar) mostrarAviso(`${producto.nombreCorto} se agregó al carrito`, 'fa-solid fa-bag-shopping');
+  actualizarVistasCarrito(true);
+}
+
+function cambiarCantidad(id, cambio) {
+  const item = carrito.find((linea) => linea.id === id);
+  if (!item) return;
+  item.cantidad += cambio;
+  if (item.cantidad < 1) {
+    quitarDelCarrito(id);
+    return;
+  }
+  item.cantidad = Math.min(item.cantidad, MAX_POR_PRODUCTO);
+  guardarCarrito();
+  actualizarVistasCarrito(false);
+}
+
+function quitarDelCarrito(id) {
+  const producto = buscarProducto(id);
+  carrito = carrito.filter((linea) => linea.id !== id);
+  guardarCarrito();
+  if (producto) mostrarAviso(`${producto.nombreCorto} se quitó del carrito`, 'fa-solid fa-xmark');
+  actualizarVistasCarrito(true);
+}
+
+function agregarRitualAlCarrito(idCombinacion) {
+  const combinacion = buscarCombinacion(idCombinacion);
+  if (!combinacion) return;
+  combinacion.pasos.forEach((paso) => agregarAlCarrito(paso.producto, 1, false));
+  mostrarAviso(`El ${combinacion.nombre} se agregó al carrito`, 'fa-solid fa-bag-shopping');
+}
+
+// Calcula todas las cifras del carrito en un solo lugar
+function calcularCarrito() {
+  const lineas = carrito.map((item) => {
+    const producto = buscarProducto(item.id);
+    const precio = producto.precio || 0;
+    return { producto, cantidad: item.cantidad, subtotal: precio * item.cantidad };
+  });
+
+  const subtotal = lineas.reduce((suma, linea) => suma + linea.subtotal, 0);
+  const sinPrecio = lineas.filter((linea) => !linea.producto.precio).length;
+  return { lineas, subtotal, sinPrecio, total: subtotal };
+}
+
+function actualizarVistasCarrito(animar = false) {
+  const unidades = unidadesCarrito();
+
+  $$('[data-contador-carrito]').forEach((contador) => {
+    contador.textContent = unidades;
+    contador.classList.toggle('vacio', unidades === 0);
+    if (animar) {
+      contador.classList.remove('salta');
+      void contador.offsetWidth;
+      contador.classList.add('salta');
+    }
+  });
+
+  renderizarPanelCarrito();
+}
+
+function renderizarPanelCarrito() {
+  const contenedor = $('#carritoItems');
+  const resumen = $('#resumenCarrito');
+  if (!contenedor || !resumen) return;
+
+  contenedor.replaceChildren();
+
+  if (carrito.length === 0) {
+    contenedor.append(
+      crear('div', { clase: 'lista-vacia' }, [
+        icono('fa-solid fa-bag-shopping d-block'),
+        crear('p', { clase: 'fw-semibold mb-1', texto: 'Tu carrito está vacío' }),
+        crear('p', { clase: 'small mb-3', texto: 'Agrega productos desde el catálogo para armar tu pedido.' }),
+        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ir al catálogo', atributos: { href: 'galeria.html' } })
+      ])
+    );
+    resumen.classList.add('d-none');
+    return;
+  }
+
+  const cuentas = calcularCarrito();
+
+  cuentas.lineas.forEach(({ producto, cantidad, subtotal }) => {
+    const control = crear('div', { clase: 'cantidad-carrito', atributos: { role: 'group', 'aria-label': `Cantidad de ${producto.nombreCorto}` } }, [
+      crear('button', {
+        atributos: { type: 'button', 'data-restar': producto.id, 'aria-label': `Quitar una unidad de ${producto.nombreCorto}` }
+      }, [icono('fa-solid fa-minus')]),
+      crear('span', { texto: String(cantidad), atributos: { 'aria-live': 'polite' } }),
+      crear('button', {
+        atributos: { type: 'button', 'data-sumar': producto.id, 'aria-label': `Agregar una unidad de ${producto.nombreCorto}`, ...(cantidad >= MAX_POR_PRODUCTO ? { disabled: '' } : {}) }
+      }, [icono('fa-solid fa-plus')])
+    ]);
+
+    contenedor.append(crear('div', { clase: 'item-lista item-carrito' }, [
+      crear('img', { atributos: { src: producto.imagen, alt: '', loading: 'lazy' } }),
+      crear('div', { clase: 'flex-grow-1' }, [
+        crear('h4', { texto: producto.nombre }),
+        producto.agotado ? crear('small', { clase: 'd-block text-danger', texto: 'Agotado: quítalo para enviar el pedido' }) : null,
+        crear('small', {
+          clase: 'd-block mb-2',
+          texto: producto.precio
+            ? [formatoPrecio(producto.precio), producto.gramaje].filter(Boolean).join(' · ')
+            : 'Precio a consultar'
+        }),
+        crear('div', { clase: 'd-flex align-items-center justify-content-between gap-2' }, [
+          control,
+          crear('strong', { clase: 'small', texto: producto.precio ? formatoPrecio(subtotal) : '' })
+        ])
+      ]),
+      crear('button', {
+        clase: 'btn-quitar',
+        atributos: { type: 'button', 'data-quitar-carrito': producto.id, 'aria-label': `Quitar ${producto.nombreCorto} del carrito` }
+      }, [icono('fa-solid fa-xmark')])
+    ]));
+  });
+
+  // Totales
+  const totales = $('#totalesCarrito');
+  const fila = (termino, valor, clase = '') => [
+    crear('dt', { clase, texto: termino }),
+    crear('dd', { clase, texto: valor })
+  ];
+  totales.replaceChildren();
+  totales.append(...fila('Total', formatoPrecio(cuentas.total), 'total'));
+  if (cuentas.sinPrecio > 0) {
+    totales.append(crear('p', { clase: 'small text-suave mb-0 mt-1', texto: `${cuentas.sinPrecio} producto(s) con precio a consultar no están en el total.` }));
+  }
+  totales.append(crear('p', { clase: 'small text-suave mb-0 mt-1', texto: 'El costo del envío se acuerda por WhatsApp.' }));
+
+  resumen.classList.remove('d-none');
+}
+
+// Código corto para identificar el pedido en el chat, por ejemplo DS-261210-K4F
+function codigoPedido() {
+  const fecha = new Date();
+  const dia = [fecha.getFullYear() % 100, fecha.getMonth() + 1, fecha.getDate()].map((n) => String(n).padStart(2, '0')).join('');
+  const letras = Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X');
+  return `DS-${dia}-${letras}`;
+}
+
+function armarMensajePedido(datos) {
+  const cuentas = calcularCarrito();
+  const lineas = cuentas.lineas.map(({ producto, cantidad, subtotal }) => {
+    const detalle = [producto.gramaje, producto.precio ? formatoPrecio(subtotal) : 'precio a consultar'].filter(Boolean).join(' · ');
+    return `• ${cantidad} x ${producto.nombre} (${detalle})`;
+  });
+
+  const partes = [
+    `Hola, Divina Selva Jáshnan. Quiero hacer este pedido (${datos.codigo}):`,
+    '',
+    ...lineas,
+    '',
+    `Total: ${formatoPrecio(cuentas.total)}`
+  ];
+  if (cuentas.sinPrecio > 0) partes.push(`(${cuentas.sinPrecio} producto(s) con precio a consultar)`);
+  partes.push('', `Nombre: ${datos.nombre}`, `Teléfono: ${datos.telefono}`, `Ciudad: ${datos.ciudad}`);
+  if (datos.direccion) partes.push(`Dirección: ${datos.direccion}`);
+  if (datos.notas) partes.push(`Notas: ${datos.notas}`);
+  partes.push('', 'Quedo atenta(o) para acordar el pago y el envío. ¡Gracias!');
+  return partes.join('\n');
+}
+
+function iniciarCarrito() {
+  if (!$('#miCarrito')) return;
+  $('#miCarrito').addEventListener('show.bs.offcanvas', despertarServidor);
+
+  // Datos del último pedido (para no escribirlos otra vez)
+  const guardados = almacen.leer(CLAVE_DATOS_PEDIDO, {});
+  const campos = {
+    nombre: $('#carritoNombre'),
+    telefono: $('#carritoTelefono'),
+    ciudad: $('#carritoCiudad'),
+    direccion: $('#carritoDireccion'),
+    notas: $('#carritoNotas')
+  };
+  ['nombre', 'telefono', 'ciudad', 'direccion'].forEach((clave) => {
+    if (campos[clave] && typeof guardados[clave] === 'string') campos[clave].value = guardados[clave];
+  });
+  [campos.nombre, campos.telefono, campos.ciudad].forEach((campo) => {
+    campo.addEventListener('input', () => campo.classList.remove('is-invalid'));
+  });
+
+  // Botones dentro del panel: sumar, restar, quitar
+  $('#miCarrito').addEventListener('click', (evento) => {
+    const sumar = evento.target.closest('[data-sumar]');
+    const restar = evento.target.closest('[data-restar]');
+    const quitar = evento.target.closest('[data-quitar-carrito]');
+    if (sumar) cambiarCantidad(sumar.dataset.sumar, 1);
+    else if (restar) cambiarCantidad(restar.dataset.restar, -1);
+    else if (quitar) quitarDelCarrito(quitar.dataset.quitarCarrito);
+  });
+
+  $('#formPedido').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const error = $('#errorPedido');
+    const datos = {
+      nombre: campos.nombre.value.trim(),
+      telefono: campos.telefono.value.trim(),
+      ciudad: campos.ciudad.value.trim(),
+      direccion: campos.direccion.value.trim(),
+      notas: campos.notas.value.trim()
+    };
+
+    const telefonoValido = /^\+?[0-9 ()-]{7,20}$/.test(datos.telefono);
+    const faltan = [];
+    campos.nombre.classList.toggle('is-invalid', !datos.nombre);
+    campos.telefono.classList.toggle('is-invalid', !telefonoValido);
+    campos.ciudad.classList.toggle('is-invalid', !datos.ciudad);
+    if (!datos.nombre) faltan.push('tu nombre');
+    if (!telefonoValido) faltan.push('un teléfono válido');
+    if (!datos.ciudad) faltan.push('tu ciudad');
+    if (!$('#carritoDatos').checked) faltan.push('aceptar la política de privacidad');
+    if (carrito.length === 0) faltan.push('al menos un producto');
+    if (carrito.some((item) => buscarProducto(item.id).agotado)) faltan.push('quitar los productos agotados');
+
+    const mostrarError = (texto) => {
+      error.textContent = texto;
+      error.classList.remove('d-none');
+    };
+    if (faltan.length > 0) {
+      mostrarError(`Para enviar tu pedido falta: ${unirLista(faltan)}.`);
+      return;
+    }
+    error.classList.add('d-none');
+    almacen.guardar(CLAVE_DATOS_PEDIDO, { nombre: datos.nombre, telefono: datos.telefono, ciudad: datos.ciudad, direccion: datos.direccion });
+
+    // Sin servidor configurado: el mensaje se arma aquí mismo
+    if (!API_URL) {
+      datos.codigo = codigoPedido();
+      window.open(enlaceWhatsapp(armarMensajePedido(datos)), '_blank', 'noopener');
+      mostrarAviso(`Pedido ${datos.codigo} listo en WhatsApp. ¡Solo falta enviarlo!`, 'fa-brands fa-whatsapp');
+      return;
+    }
+
+    // La pestaña se abre ya (si se abre después de esperar, el navegador la bloquea)
+    const pestana = window.open('', '_blank');
+    const boton = evento.submitter || $('#formPedido button[type="submit"]');
+    const textoBoton = boton.innerHTML;
+    boton.disabled = true;
+    boton.textContent = 'Registrando tu pedido...';
+
+    let enlace;
+    let codigo;
+    try {
+      const respuesta = await pedirApi('/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...datos, items: carrito.map(({ id, cantidad }) => ({ id, cantidad })) })
+      }, 25);
+      enlace = respuesta.enlace || enlaceWhatsapp(respuesta.mensaje);
+      codigo = respuesta.codigo;
+    } catch (fallo) {
+      if (fallo.estado && fallo.estado < 500) {
+        // Datos inválidos o un producto sin unidades: se avisa y no se abre WhatsApp
+        if (pestana) pestana.close();
+        mostrarError(fallo.message);
+        actualizarDesdeApi();
+        boton.disabled = false;
+        boton.innerHTML = textoBoton;
+        return;
+      }
+      // Servidor caído o lento: el pedido igual llega por WhatsApp
+      codigo = codigoPedido();
+      enlace = enlaceWhatsapp(armarMensajePedido({ ...datos, codigo }));
+    }
+
+    boton.disabled = false;
+    boton.innerHTML = textoBoton;
+    if (pestana) {
+      pestana.opener = null;
+      pestana.location.href = enlace;
+    } else {
+      window.location.href = enlace;
+    }
+    mostrarAviso(`Pedido ${codigo} listo en WhatsApp. ¡Solo falta enviarlo!`, 'fa-brands fa-whatsapp');
+  });
+
+  $('#vaciarCarrito').addEventListener('click', () => {
+    carrito = [];
+    guardarCarrito();
+    actualizarVistasCarrito(true);
+    mostrarAviso('Tu carrito quedó vacío', 'fa-solid fa-trash-can');
+  });
+
+  actualizarVistasCarrito(false);
+}
+
+/* --------------------------------------------------------------------------
    5. TARJETAS DE PRODUCTO (createElement)
    -------------------------------------------------------------------------- */
 function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
@@ -935,16 +1311,26 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
     atributos: { 'data-ver-producto': producto.id, role: 'presentation', style: 'cursor:pointer' }
   }, [imagen, etiqueta, botonFavorito]);
 
-  const acciones = crear('div', { clase: 'producto-acciones' }, [
-    crear('button', {
+  // Con precio: se puede agregar al carrito. Sin precio: se consulta.
+  const botonPrincipal = producto.agotado
+    ? crear('button', { clase: 'btn btn-morado btn-sm', texto: 'Agotado', atributos: { type: 'button', disabled: '' } })
+    : producto.precio
+    ? crear('button', {
       clase: 'btn btn-morado btn-sm',
-      texto: 'Ver detalle',
-      atributos: { type: 'button', 'data-ver-producto': producto.id }
-    }),
-    crear('a', {
-      clase: 'btn btn-contorno-morado btn-sm',
+      atributos: { type: 'button', 'data-agregar-carrito': producto.id, 'aria-label': `Agregar ${producto.nombreCorto} al carrito` }
+    }, [icono('fa-solid fa-bag-shopping me-2'), document.createTextNode('Agregar')])
+    : crear('a', {
+      clase: 'btn btn-morado btn-sm',
       texto: 'Consultar',
       atributos: { href: `contacto.html?producto=${producto.id}` }
+    });
+
+  const acciones = crear('div', { clase: 'producto-acciones' }, [
+    botonPrincipal,
+    crear('button', {
+      clase: 'btn btn-contorno-morado btn-sm',
+      texto: 'Ver detalle',
+      atributos: { type: 'button', 'data-ver-producto': producto.id }
     })
   ]);
 
@@ -1249,9 +1635,17 @@ function abrirDetalle(id) {
     barra,
     panel,
     crear('div', { clase: 'd-flex flex-wrap gap-2 mt-4' }, [
+      producto.agotado
+        ? crear('button', { clase: 'btn btn-morado', texto: 'Agotado por ahora', atributos: { type: 'button', disabled: '' } })
+        : producto.precio
+        ? crear('button', {
+          clase: 'btn btn-morado',
+          atributos: { type: 'button', 'data-agregar-carrito': producto.id }
+        }, [icono('fa-solid fa-bag-shopping me-2'), document.createTextNode('Agregar al carrito')])
+        : null,
       botonLista,
       crear('a', {
-        clase: 'btn btn-morado',
+        clase: producto.precio ? 'btn btn-contorno-morado' : 'btn btn-morado',
         texto: 'Consultar este producto',
         atributos: { href: `contacto.html?producto=${producto.id}` }
       })
@@ -1286,14 +1680,34 @@ function iniciarDelegacion() {
       return;
     }
 
-    // 2) Quitar desde el panel "Mi lista"
+    // 2) Agregar al carrito (tarjetas, ficha de producto y rituales)
+    const agregar = evento.target.closest('[data-agregar-carrito]');
+    if (agregar) {
+      evento.preventDefault();
+      evento.stopPropagation();
+      agregarAlCarrito(agregar.dataset.agregarCarrito);
+      return;
+    }
+    const ritual = evento.target.closest('[data-agregar-ritual]');
+    if (ritual) {
+      agregarRitualAlCarrito(ritual.dataset.agregarRitual);
+      return;
+    }
+    const pasarLista = evento.target.closest('#listaAlCarrito');
+    if (pasarLista) {
+      miLista.filter((id) => buscarProducto(id).precio && !buscarProducto(id).agotado).forEach((id) => agregarAlCarrito(id, 1, false));
+      mostrarAviso('Tu lista se agregó al carrito', 'fa-solid fa-bag-shopping');
+      return;
+    }
+
+    // 3) Quitar desde el panel "Mi lista"
     const quitar = evento.target.closest('[data-quitar]');
     if (quitar) {
       alternarEnLista(quitar.dataset.quitar);
       return;
     }
 
-    // 3) Ver detalle (botón o imagen de la tarjeta)
+    // 4) Ver detalle (botón o imagen de la tarjeta)
     const ver = evento.target.closest('[data-ver-producto]');
     if (ver) abrirDetalle(ver.dataset.verProducto);
   });
@@ -1435,7 +1849,7 @@ function mostrarRitual(combinacion) {
   const idsProductos = combinacion.pasos.map((paso) => paso.producto);
 
   const botonAgregar = crear('button', { clase: 'btn btn-morado', atributos: { type: 'button', 'data-agregar-ritual': combinacion.id } }, [
-    icono('fa-solid fa-heart me-2'), document.createTextNode('Agregar el ritual a mi lista')
+    icono('fa-solid fa-bag-shopping me-2'), document.createTextNode('Agregar el ritual al carrito')
   ]);
 
   const encabezado = crear('div', { clase: 'row align-items-end g-3 mb-4' }, [
@@ -2207,6 +2621,49 @@ function iniciarGaleria() {
 /* --------------------------------------------------------------------------
    17. INICIO: se ejecuta cuando el HTML terminó de cargar
    -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   DATOS FRESCOS DEL SERVIDOR
+   Se piden después de dibujar la página; si cambiaron, se vuelve a dibujar
+   lo que depende de ellos.
+   -------------------------------------------------------------------------- */
+async function actualizarDesdeApi() {
+  if (!API_URL) return;
+  let datos;
+  try {
+    datos = await pedirApi('/catalogo', {}, 60);
+  } catch (error) {
+    return; // sin conexión: se quedan los datos que ya se ven
+  }
+  despertado = true;
+  almacen.guardar(CLAVE_CATALOGO, datos);
+  const firma = JSON.stringify(datos.productos) + JSON.stringify(datos.combinaciones) + JSON.stringify(datos.categorias);
+  if (firma === catalogoAplicado) return;
+  aplicarCatalogo(datos);
+  refrescarVistas();
+}
+
+function refrescarVistas() {
+  // Se quitan de la lista y del carrito los productos que ya no existen
+  miLista = miLista.filter((id) => buscarProducto(id));
+  almacen.guardar(CLAVE_LISTA, miLista);
+  carrito = carrito.filter((item) => buscarProducto(item.id));
+  guardarCarrito();
+
+  const destacados = $('#destacados');
+  if (destacados) {
+    destacados.replaceChildren();
+    PRODUCTOS.filter((producto) => producto.destacado).forEach((producto) => destacados.append(crearTarjetaProducto(producto)));
+  }
+  if (estadoCatalogo.activo) {
+    if (!CATEGORIAS[estadoCatalogo.categoria]) estadoCatalogo.categoria = 'todos';
+    renderizarCatalogo();
+  }
+  const ritualVisible = $('[data-ritual].activo')?.dataset.ritual || $('[data-agregar-ritual]')?.dataset.agregarRitual;
+  if ($('#ritualActivo') && COMBINACIONES.length) mostrarRitual(buscarCombinacion(ritualVisible) || COMBINACIONES[0]);
+  actualizarVistasLista(false);
+  actualizarVistasCarrito(false);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   iniciarTema();
   iniciarNavegacion();
@@ -2214,6 +2671,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iniciarIngredientes();
   iniciarDelegacion();
   iniciarListaInteres();
+  iniciarCarrito();
   iniciarCatalogo();
   iniciarGaleria();
   iniciarRituales();
@@ -2221,4 +2679,5 @@ document.addEventListener('DOMContentLoaded', () => {
   cargarClima();        // asíncrona: no detiene el resto de la página
   actualizarAnio();
   iniciarAnimaciones(); // al final, para incluir los elementos creados con JS
+  actualizarDesdeApi(); // datos frescos del panel de administración (si hay servidor)
 });

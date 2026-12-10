@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Historia, valores e ingredientes de Divina Selva Jáshnan, Mocoa, Putumayo.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Divina Selva Jáshnan">
+  <meta property="og:title" content="Nosotros | Divina Selva Jáshnan">
+  <meta property="og:description" content="Historia, valores e ingredientes de Divina Selva Jáshnan, Mocoa, Putumayo.">
+  <meta property="og:url" content="https://davidluna1125.github.io/divina-selva-jashnan/nosotros.html">
+  <meta property="og:image" content="https://davidluna1125.github.io/divina-selva-jashnan/img/compartir.jpg">
+  <meta property="og:locale" content="es_CO">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#7E1A62">
   <title>Nosotros | Divina Selva Jáshnan</title>
   <link rel="icon" type="image/png" href="img/favicon.png">
@@ -53,6 +61,10 @@
         <button class="btn-icono" type="button" data-bs-toggle="offcanvas" data-bs-target="#miLista" aria-controls="miLista" aria-label="Abrir mi lista de interés">
           <i class="fa-regular fa-heart" aria-hidden="true"></i>
           <span class="contador vacio" data-contador-lista>0</span>
+        </button>
+        <button class="btn-icono" type="button" data-bs-toggle="offcanvas" data-bs-target="#miCarrito" aria-controls="miCarrito" aria-label="Abrir mi carrito de compras">
+          <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+          <span class="contador vacio" data-contador-carrito>0</span>
         </button>
         <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
@@ -185,6 +197,7 @@
             <li><a href="nosotros.html">Nosotros</a></li>
             <li><a href="galeria.html">Catálogo</a></li>
             <li><a href="contacto.html">Contacto y preguntas</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
           </ul>
         </div>
         <div class="col-lg-5 col-md-12">
@@ -214,10 +227,57 @@
       <div class="resumen-lista d-none" id="resumenLista">
         <p class="small mb-3" id="estadoRitual"></p>
         <div class="d-grid gap-2">
+          <button class="btn btn-morado" type="button" id="listaAlCarrito"><i class="fa-solid fa-bag-shopping me-2" aria-hidden="true"></i>Agregar todo al carrito</button>
           <a class="btn btn-whatsapp" id="listaWhatsapp" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>Consultar por WhatsApp</a>
           <a class="btn btn-contorno-morado" id="listaCorreo" href="#"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>Consultar por correo</a>
           <button class="btn btn-link text-suave btn-sm" type="button" id="vaciarLista">Vaciar lista</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MI CARRITO (panel lateral) ===================== -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="miCarrito" aria-labelledby="miCarritoTitulo">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title font-serif" id="miCarritoTitulo"><i class="fa-solid fa-bag-shopping me-2" aria-hidden="true"></i>Mi carrito</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <p class="small text-suave">Arma tu pedido y envíalo por WhatsApp. El pago y el envío los acuerdas directamente con nosotras en el chat.</p>
+      <div id="carritoItems"></div>
+      <div class="resumen-lista d-none" id="resumenCarrito">
+        <dl class="totales-carrito" id="totalesCarrito"></dl>
+        <form id="formPedido" novalidate>
+          <div class="mb-2">
+            <label class="form-label" for="carritoNombre">Nombre completo *</label>
+            <input type="text" class="form-control" id="carritoNombre" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="carritoTelefono">Teléfono o WhatsApp *</label>
+            <input type="tel" class="form-control" id="carritoTelefono" autocomplete="tel" inputmode="tel" maxlength="20" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="carritoCiudad">Ciudad o municipio *</label>
+            <input type="text" class="form-control" id="carritoCiudad" autocomplete="address-level2" maxlength="60" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="carritoDireccion">Dirección o barrio</label>
+            <input type="text" class="form-control" id="carritoDireccion" autocomplete="street-address" maxlength="120">
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="carritoNotas">Notas para tu pedido</label>
+            <textarea class="form-control" id="carritoNotas" rows="2" maxlength="300"></textarea>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="carritoDatos" required>
+            <label class="form-check-label small" for="carritoDatos">Acepto que Divina Selva Jáshnan use estos datos solo para gestionar mi pedido, según la <a href="privacidad.html" target="_blank">política de privacidad</a>.</label>
+          </div>
+          <p class="small text-danger d-none" id="errorPedido" role="alert"></p>
+          <div class="d-grid gap-2">
+            <button class="btn btn-whatsapp" type="submit"><i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>Enviar pedido por WhatsApp</button>
+            <button class="btn btn-link text-suave btn-sm" type="button" id="vaciarCarrito">Vaciar carrito</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

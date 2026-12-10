@@ -679,10 +679,9 @@ main { flex: 1 0 auto; }
 }
 .dato.verde { background: var(--verde-suave); color: var(--verde-texto); }
 
-/* Precio actual y precio anterior (tachado) */
+/* Precio del producto */
 .precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem !important; }
 .precio strong { font-size: 1.15rem; font-weight: 700; color: var(--morado); }
-.precio s { font-size: .85rem; color: var(--texto-suave); }
 .precio-consultar { font-size: .85rem; font-weight: 600; color: var(--texto-suave); }
 
 .producto-acciones { margin-top: auto; display: flex; gap: .5rem; flex-wrap: wrap; }
@@ -784,6 +783,41 @@ main { flex: 1 0 auto; }
 .lista-vacia i { font-size: 2.2rem; color: var(--lila); margin-bottom: 1rem; }
 
 .resumen-lista { border-top: 1px solid var(--lila-suave); padding-top: 1rem; margin-top: auto; }
+
+/* Carrito de compras */
+.item-carrito { align-items: flex-start; }
+.item-carrito .btn-quitar { width: 34px; height: 34px; }
+.cantidad-carrito {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--lila-suave);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cantidad-carrito button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--superficie);
+  color: var(--morado);
+  font-size: .75rem;
+  transition: background-color var(--transicion), color var(--transicion);
+}
+.cantidad-carrito button:hover:not(:disabled) { background: var(--morado); color: var(--blanco); }
+.cantidad-carrito button:disabled { opacity: .4; }
+.cantidad-carrito span { min-width: 2rem; text-align: center; font-weight: 700; }
+.totales-carrito {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .25rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--lila-suave);
+}
+.totales-carrito dt { font-weight: 400; }
+.totales-carrito dd { margin: 0; text-align: right; }
+.totales-carrito .total { font-weight: 700; font-size: 1.1rem; color: var(--morado); }
+.totales-carrito p { grid-column: 1 / -1; }
 
 /* --------------------------------------------------------------------------
    10. Rituales de la selva (catálogo): pasos interactivos y temporizador
