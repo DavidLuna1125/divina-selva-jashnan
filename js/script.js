@@ -613,7 +613,7 @@ const COMBINACIONES = [
    Después de publicar la API en Render, pega aquí su dirección, por ejemplo:
    const API_URL = 'https://divina-selva-api.onrender.com';
    -------------------------------------------------------------------------- */
-const API_URL = '';
+const API_URL = 'https://divina-selva-api.onrender.com';
 const CLAVE_CATALOGO = 'divinaSelva:catalogo';
 let catalogoAplicado = '';
 
