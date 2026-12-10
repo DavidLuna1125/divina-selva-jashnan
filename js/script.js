@@ -15,9 +15,15 @@
    ========================================================================== */
 
 'use strict';
-
 /* --------------------------------------------------------------------------
    1. DATOS: array de objetos literales con la información de cada producto
+   --------------------------------------------------------------------------
+   Cada producto tiene:
+   - precio: precio actual en pesos colombianos (null = precio a consultar)
+   - precioAnterior: precio antes del descuento (se muestra tachado)
+   - completado: lista interna de los campos que NO venían en la descripción
+     original de la marca y se redactaron a partir del producto y de fuentes
+     generales. No se muestra en la página; sirve para revisarlos.
    -------------------------------------------------------------------------- */
 const CONTACTO = {
   whatsapp: '573208828738',
@@ -26,72 +32,14 @@ const CONTACTO = {
 
 const CATEGORIAS = {
   todos: 'Todos',
-  piel: 'Cuidado de la piel',
-  ambiente: 'Ambientación',
+  jabones: 'Jabones medicinales',
+  piel: 'Cuidado corporal',
+  ambiente: 'Aromas y armonía',
   lista: 'Mi lista'
 };
 
 const PRODUCTOS = [
-  {
-    id: 'vela',
-    nombre: 'Vela Aromática Ritual',
-    nombreCorto: 'Vela aromática',
-    imagen: 'img/vela-aromatica.jpeg',
-    categoria: 'ambiente',
-    gramaje: '90 g',
-    momento: 'Durante el ritual',
-    resumen: 'Vela artesanal a base de ceras naturales y esencia de manzanilla, creada para armonizar el ambiente durante tu ritual.',
-    beneficios: [
-      { titulo: 'Armonización', texto: 'Crea una atmósfera tranquila e íntima.' },
-      { titulo: 'Aceite de manzanilla', texto: 'Favorece la reducción del estrés.' },
-      { titulo: 'Quemado limpio', texto: 'Ceras puras sin toxinas ni humo denso.' }
-    ],
-    usoEnPasos: false,
-    uso: [
-      { titulo: 'Cuándo', texto: 'Mientras realizas el ritual de cuidado o en momentos de descanso personal.' },
-      { titulo: 'Dónde', texto: 'En un espacio cómodo y ventilado.' }
-    ],
-    ingredientes: ['Cera vegetal', 'Cera de abeja', 'Aceite de manzanilla'],
-    advertencia: 'No dejar encendida cerca de niños, mascotas ni materiales inflamables.',
-    ritual: {
-      paso: 1,
-      fase: 'Ambientación',
-      titulo: 'Armoniza con la Vela Aromática',
-      texto: 'Enciende la vela de ceras vegetales y manzanilla en un lugar tranquilo. Prepara el espacio, reduce el estrés y abre los sentidos.',
-      momento: 'Durante el ritual'
-    }
-  },
-  {
-    id: 'jabon',
-    nombre: 'Jabón Exfoliante de Açaí',
-    nombreCorto: 'Jabón exfoliante',
-    imagen: 'img/jabon-acai.jpeg',
-    categoria: 'piel',
-    gramaje: '60 g',
-    momento: 'Mañana y noche',
-    resumen: 'Limpieza botánica suave que retira células muertas e impurezas, brindando nutrición e iluminación natural al rostro.',
-    beneficios: [
-      { titulo: 'Exfoliación vegetal', texto: 'Elimina suavemente impurezas acumuladas.' },
-      { titulo: 'Antioxidante', texto: 'Protege del estrés oxidativo diario.' },
-      { titulo: 'Textura tersa', texto: 'Sensación de suavidad y vitalidad.' }
-    ],
-    usoEnPasos: true,
-    uso: [
-      { texto: 'Lavar previamente las manos y generar abundante espuma.' },
-      { texto: 'Masajear el rostro suavemente por 1 minuto.' },
-      { texto: 'Dejar actuar 2 minutos y enjuagar con agua abundante.' },
-      { texto: 'Aplicar hidratante y protector solar.' }
-    ],
-    ingredientes: ['Pulpa de açaí', 'Aceite de açaí', 'Manteca de cacao'],
-    advertencia: 'Guardar en jabonera con buen drenaje, sin humedad excesiva.',
-    ritual: {
-      paso: 2,
-      fase: 'Limpieza y exfoliación',
-      titulo: 'Renueva con el Jabón de Açaí',
-      texto: 'Genera espuma en tus manos, masajea el rostro circularmente durante 1 minuto y deja actuar 2 minutos antes de enjuagar con abundante agua.',
-      momento: 'Mañana y noche'
-    }
-  },
+  /* ---------- Cuidado corporal ---------- */
   {
     id: 'unguento',
     nombre: 'Ungüento Mágico de Açaí',
@@ -100,6 +48,9 @@ const PRODUCTOS = [
     categoria: 'piel',
     gramaje: '30 g',
     momento: 'Solo en la noche',
+    precio: null,
+    precioAnterior: null,
+    destacado: true,
     resumen: 'Fórmula nutritiva y regeneradora con alta concentración antioxidante (antocianinas, vitamina E y omega 9) para revitalizar la piel durante la noche.',
     beneficios: [
       { titulo: 'Regenerador celular', texto: 'Repara tejidos y retrasa el envejecimiento.' },
@@ -115,12 +66,560 @@ const PRODUCTOS = [
     ],
     ingredientes: ['Aceite de açaí', 'Aceite de mango', 'Manteca de cacao'],
     advertencia: 'Evitar exposición prolongada al sol tras su uso. Conservar en sitio fresco.',
-    ritual: {
-      paso: 3,
-      fase: 'Nutrición nocturna',
-      titulo: 'Repara con el Ungüento Mágico',
-      texto: 'Toma solo una pequeña porción con la punta de la palita y distribúyela suavemente sobre el rostro, el contorno de ojos, el cuello y las manos.',
-      momento: 'Solo en la noche'
+    completado: []
+  },
+  {
+    id: 'mantequilla-cacao',
+    nombre: 'Mantequilla Corporal de Cacao y Plantas Medicinales',
+    nombreCorto: 'Mantequilla corporal',
+    imagen: 'img/productos/mantequilla-corporal-cacao.jpg',
+    categoria: 'piel',
+    gramaje: '',
+    momento: 'Después del baño',
+    precio: 25000,
+    precioAnterior: 30000,
+    resumen: 'La riqueza de las mantecas vegetales y el poder de las plantas se unen en una preparación que nutre, suaviza y protege la piel.',
+    beneficios: [
+      { titulo: 'Nutrición', texto: 'Ayuda a mantener la piel suave y flexible.' },
+      { titulo: 'Suavidad', texto: 'Deja una sensación sedosa y agradable al tacto.' },
+      { titulo: 'Hidratación', texto: 'Ayuda a conservar la humedad natural de la piel.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Después del baño, seca la piel con suavidad dejándola apenas húmeda.' },
+      { texto: 'Toma una pequeña cantidad y caliéntala entre las palmas hasta que se funda.' },
+      { texto: 'Masajea en movimientos circulares sobre brazos, piernas y zonas secas como codos, rodillas y talones.' },
+      { texto: 'Disfruta del ritual corporal: respira y deja que la piel la absorba unos minutos antes de vestirte.' }
+    ],
+    ingredientes: ['Manteca de cacao', 'Mantecas vegetales', 'Plantas medicinales'],
+    advertencia: 'Uso externo. Puede ablandarse con el calor: guárdala tapada en un lugar fresco y seco. Si aparece irritación, suspende el uso.',
+    completado: ['uso (pasos 1 a 3)', 'ingredientes (detalle)', 'advertencia']
+  },
+  {
+    id: 'unguento-articular',
+    nombre: 'Ungüento para Dolores Articulares',
+    nombreCorto: 'Ungüento articular',
+    imagen: 'img/productos/unguento-dolores-articulares.jpg',
+    categoria: 'piel',
+    gramaje: '',
+    momento: 'Después de la jornada',
+    precio: 20000,
+    precioAnterior: 25000,
+    resumen: 'Elaborado artesanalmente con caléndula, romero, menta y aceites esenciales. Ideal para masajear músculos y articulaciones después de una larga jornada de trabajo o de la actividad física, brindando una agradable sensación de alivio y bienestar.',
+    beneficios: [
+      { titulo: 'Alivio', texto: 'Brinda una sensación de descanso en músculos y articulaciones cansados.' },
+      { titulo: 'Efecto frío-calor', texto: 'La menta y el romero refrescan y relajan la zona durante el masaje.' },
+      { titulo: 'Caléndula', texto: 'Cuida y suaviza la piel mientras masajeas.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Aplica una pequeña cantidad sobre la piel limpia y seca de la zona a tratar.' },
+      { texto: 'Masajea en círculos durante 3 a 5 minutos hasta que se absorba.' },
+      { texto: 'Repite hasta 3 veces al día, en especial después del trabajo o el ejercicio.' },
+      { texto: 'Lava tus manos después de aplicarlo.' }
+    ],
+    ingredientes: ['Caléndula', 'Romero', 'Menta', 'Aceites esenciales'],
+    advertencia: 'Uso externo. No aplicar sobre heridas abiertas, ojos ni mucosas. No usar en niños pequeños ni durante el embarazo sin consultar a un profesional de la salud. No reemplaza un tratamiento médico.',
+    completado: ['beneficios', 'uso', 'advertencia']
+  },
+  {
+    id: 'desodorante',
+    nombre: 'Desodorante Natural de Plantas Medicinales',
+    nombreCorto: 'Desodorante natural',
+    imagen: 'img/productos/desodorante-natural.jpg',
+    categoria: 'piel',
+    gramaje: '50 g',
+    momento: 'Cada mañana',
+    precio: 20000,
+    precioAnterior: 25000,
+    resumen: 'Elaborado con plantas medicinales, aceites esenciales y zinc, ayuda a controlar el mal olor y mantener las axilas frescas, suaves y cuidadas de forma natural.',
+    beneficios: [
+      { titulo: 'Control del olor', texto: 'El zinc y la arcilla ayudan a neutralizar el mal olor.' },
+      { titulo: 'Piel cuidada', texto: 'La manteca de cacao y el karité suavizan las axilas.' },
+      { titulo: 'Frescura natural', texto: 'Aceites esenciales con aroma limpio y suave.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Aplica sobre las axilas limpias y secas.' },
+      { texto: 'Toma con la yema de los dedos una porción del tamaño de una lenteja por axila.' },
+      { texto: 'Extiende hasta que se absorba; se funde con el calor de la piel.' },
+      { texto: 'Si sudas mucho, puedes aplicar otra vez durante el día.' }
+    ],
+    ingredientes: ['Manteca de cacao', 'Manteca de karité', 'Zinc', 'Arcilla', 'Aceites esenciales'],
+    advertencia: 'No aplicar justo después de depilar o rasurar, ni sobre piel irritada. Es un desodorante natural, no un antitranspirante: no bloquea el sudor.',
+    completado: ['beneficios', 'uso', 'advertencia', 'ingredientes y gramaje tomados de la etiqueta de la foto']
+  },
+  {
+    id: 'balsamo-labial',
+    nombre: 'Bálsamo Labial de Açaí',
+    nombreCorto: 'Bálsamo labial',
+    imagen: 'img/productos/balsamo-labial-acai.jpg',
+    categoria: 'piel',
+    gramaje: '',
+    momento: 'Cada 2 horas',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Nutrición y suavidad en cada aplicación. Elaborado con açaí y mantecas vegetales, ayuda a hidratar, proteger y revitalizar los labios, y a sanar labios agrietados y resecos por el frío.',
+    beneficios: [
+      { titulo: 'Hidratación', texto: 'Mantecas vegetales que nutren y suavizan los labios.' },
+      { titulo: 'Reparación', texto: 'Ayuda a sanar labios agrietados y resecos por el frío.' },
+      { titulo: 'Antioxidante', texto: 'El açaí protege y revitaliza.' }
+    ],
+    usoEnPasos: false,
+    uso: [
+      { titulo: 'Cuándo', texto: 'Cada 2 horas o cada vez que sientas los labios secos.' },
+      { titulo: 'Cómo', texto: 'Toma una pequeña cantidad con la yema del dedo y extiéndela sobre los labios limpios.' },
+      { titulo: 'Extra', texto: 'Antes de dormir, aplica una capa generosa para una nutrición más profunda.' }
+    ],
+    ingredientes: ['Aceite de açaí', 'Mantecas vegetales'],
+    advertencia: 'Usa siempre el dedo limpio. Conservar tapado y lejos del calor directo.',
+    completado: ['beneficios (títulos)', 'uso (cómo y extra)', 'advertencia', 'nombre (el documento no traía título)', 'ingrediente escrito como aceite de açaí']
+  },
+  {
+    id: 'balsamo-capilar',
+    nombre: 'Bálsamo Capilar de Açaí',
+    nombreCorto: 'Bálsamo capilar',
+    imagen: 'img/productos/balsamo-capilar-acai.jpg',
+    categoria: 'piel',
+    gramaje: '200 g',
+    momento: '20 a 30 min antes del lavado',
+    precio: 40000,
+    precioAnterior: 45000,
+    destacado: true,
+    resumen: 'Hecho despacio, honrando la sabiduría de nuestras plantas: una dosis pura de nutrientes con açaí, ajonjolí, ricino, linaza y guayusa, abrazada por hidrolatos y el toque fresco del aceite esencial de romero, para nutrir, devolver la fuerza y cuidar tu cabello.',
+    beneficios: [
+      { titulo: 'Nutrición profunda', texto: 'Aceites concentrados que alimentan la fibra capilar.' },
+      { titulo: 'Fuerza', texto: 'Ayuda a renovar la fuerza natural de tu cabello.' },
+      { titulo: 'Brillo y suavidad', texto: 'Cabello sedoso, manejable, lleno de vida y con brillo natural.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Con el cabello seco o apenas húmedo, sepáralo por secciones.' },
+      { texto: 'Aplica el bálsamo de medios a puntas y masajea también el cuero cabelludo.' },
+      { texto: 'Déjalo actuar mínimo 20 minutos (de 25 a 30 minutos, la nutrición es aún más profunda).' },
+      { texto: 'Lava como de costumbre y siente el cambio.' }
+    ],
+    ingredientes: ['Aceite de açaí', 'Ajonjolí', 'Ricino', 'Linaza', 'Guayusa', 'Hidrolatos', 'Romero'],
+    advertencia: 'Uso externo. Evitar el contacto con los ojos. Para una frecuencia recomendada, úsalo 1 o 2 veces por semana.',
+    completado: ['uso (pasos 1 y 2)', 'advertencia y frecuencia', 'gramaje tomado de la etiqueta de la foto', 'ingrediente escrito como aceite de açaí']
+  },
+
+  /* ---------- Jabones medicinales ---------- */
+  {
+    id: 'jabon',
+    nombre: 'Jabón Exfoliante de Açaí',
+    nombreCorto: 'Jabón exfoliante',
+    imagen: 'img/jabon-acai.jpeg',
+    categoria: 'jabones',
+    gramaje: '60 g',
+    momento: 'Mañana y noche',
+    precio: null,
+    precioAnterior: null,
+    resumen: 'Limpieza botánica suave que retira células muertas e impurezas, brindando nutrición e iluminación natural al rostro.',
+    beneficios: [
+      { titulo: 'Exfoliación vegetal', texto: 'Elimina suavemente impurezas acumuladas.' },
+      { titulo: 'Antioxidante', texto: 'Protege del estrés oxidativo diario.' },
+      { titulo: 'Textura tersa', texto: 'Sensación de suavidad y vitalidad.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Lavar previamente las manos y generar abundante espuma.' },
+      { texto: 'Masajear el rostro suavemente por 1 minuto.' },
+      { texto: 'Dejar actuar 2 minutos y enjuagar con agua abundante.' },
+      { texto: 'Aplicar hidratante y protector solar.' }
+    ],
+    ingredientes: ['Pulpa de açaí', 'Aceite de açaí', 'Manteca de cacao'],
+    advertencia: 'Guardar en jabonera con buen drenaje, sin humedad excesiva.',
+    completado: []
+  },
+  {
+    id: 'jabon-sangre-drago',
+    nombre: 'Jabón de Sangre de Drago',
+    nombreCorto: 'Jabón sangre de drago',
+    imagen: 'img/productos/jabon-sangre-de-drago.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'Mañana y noche',
+    precio: 15000,
+    precioAnterior: 20000,
+    destacado: true,
+    resumen: 'Jabón con la resina del árbol amazónico de sangre de drago (Croton lechleri), usada por generaciones para cuidar la piel. Hidrata y nutre gracias a sus aceites y mantecas vegetales.',
+    beneficios: [
+      { titulo: 'Cicatrizante y regenerador', texto: 'Ayuda a la reparación de la piel dañada o con pequeñas heridas.' },
+      { titulo: 'Antioxidante', texto: 'Protege la piel del estrés oxidativo.' },
+      { titulo: 'Antiinflamatorio natural', texto: 'Alivia irritaciones, cortes y pequeñas inflamaciones.' },
+      { titulo: 'Hidratante y nutritivo', texto: 'Gracias a sus aceites y mantecas vegetales.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece la piel y frota el jabón entre tus manos hasta hacer espuma.' },
+      { texto: 'Aplica la espuma con masajes suaves en el rostro o el cuerpo.' },
+      { texto: 'Deja actuar 1 a 2 minutos y enjuaga con agua tibia.' },
+      { texto: 'Seca a toques, sin frotar.' }
+    ],
+    ingredientes: ['Sangre de drago', 'Aceites vegetales', 'Mantecas vegetales'],
+    advertencia: 'Uso externo. No reemplaza la atención médica de heridas profundas. Guardar en jabonera con buen drenaje.',
+    completado: ['resumen', 'uso', 'advertencia']
+  },
+  {
+    id: 'jabon-manzanilla-carbon',
+    nombre: 'Jabón Medicinal de Manzanilla y Carbón Activado',
+    nombreCorto: 'Jabón manzanilla y carbón',
+    imagen: 'img/productos/jabon-manzanilla-carbon.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'Mañana y noche',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Una combinación natural que purifica y limpia profundamente la piel. El carbón activado ayuda a retirar impurezas y absorber el exceso de grasa, mientras la manzanilla aporta sus propiedades calmantes y suavizantes.',
+    beneficios: [
+      { titulo: 'Limpieza profunda', texto: 'El carbón activado retira impurezas y absorbe el exceso de grasa.' },
+      { titulo: 'Calma', texto: 'La manzanilla suaviza y calma la piel.' },
+      { titulo: 'Sin resequedad', texto: 'Deja la piel fresca, limpia y suave.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece el rostro o el cuerpo con agua tibia.' },
+      { texto: 'Haz espuma entre tus manos y masajea en círculos, insistiendo en las zonas grasas.' },
+      { texto: 'Deja actuar 1 minuto y enjuaga con abundante agua.' },
+      { texto: 'Termina con tu hidratante habitual.' }
+    ],
+    ingredientes: ['Manzanilla', 'Carbón activado', 'Aceites vegetales'],
+    advertencia: 'Evitar el contacto con los ojos. Ideal para piel mixta o grasa; en piel muy seca úsalo una vez al día.',
+    completado: ['beneficios (títulos)', 'uso', 'advertencia', 'ingrediente: aceites vegetales']
+  },
+  {
+    id: 'jabon-canela-naranja',
+    nombre: 'Jabón Medicinal de Canela y Naranja',
+    nombreCorto: 'Jabón canela y naranja',
+    imagen: 'img/productos/jabon-canela-naranja.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'Diario, en la ducha',
+    precio: 13000,
+    precioAnterior: 15000,
+    resumen: 'Un jabón ritual hecho con el poder vibrante de la canela y la dulzura solar de la naranja. Juntas crean una alquimia que despierta los sentidos, armoniza la energía y deja la piel suave, perfumada y revitalizada.',
+    beneficios: [
+      { titulo: 'Canela', texto: 'Cálida y estimulante: activa la circulación, combate bacterias y reconforta el cuerpo.' },
+      { titulo: 'Naranja', texto: 'Cítrica y luminosa: limpia profundamente, tonifica la piel y eleva el ánimo.' },
+      { titulo: 'Saber ancestral', texto: 'Elaborado con plantas medicinales que honran la conexión con la Tierra.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece la piel y frota el jabón hasta lograr una espuma aromática.' },
+      { texto: 'Masajea el cuerpo respirando su aroma cálido y cítrico.' },
+      { texto: 'Enjuaga con abundante agua.' }
+    ],
+    ingredientes: ['Canela', 'Naranja', 'Plantas medicinales'],
+    advertencia: 'La canela puede ser intensa en piel sensible: prueba primero en una zona pequeña. Evitar el contacto con los ojos.',
+    completado: ['uso', 'advertencia']
+  },
+  {
+    id: 'jabon-miel-arroz',
+    nombre: 'Jabón Medicinal de Miel de Abeja, Arroz y Albahaca',
+    nombreCorto: 'Jabón miel y arroz',
+    imagen: 'img/productos/jabon-miel-arroz-albahaca.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'Mañana y noche',
+    precio: 13000,
+    precioAnterior: 15000,
+    resumen: 'La combinación del arroz y la miel de abeja brinda un cuidado especial para la piel, ayudando a mantenerla suave, hidratada y con una apariencia luminosa.',
+    beneficios: [
+      { titulo: 'Limpieza suave', texto: 'Ayuda a retirar impurezas sin maltratar la piel.' },
+      { titulo: 'Textura', texto: 'Contribuye a una piel más suave y tersa.' },
+      { titulo: 'Tono uniforme', texto: 'Ayuda a mejorar la apariencia del tono desigual de la piel.' },
+      { titulo: 'Luminosidad', texto: 'Aporta suavidad y luminosidad para una piel de aspecto más uniforme.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece el rostro con agua tibia.' },
+      { texto: 'Haz espuma entre tus manos y masajea suavemente por 1 minuto.' },
+      { texto: 'Enjuaga y seca a toques.' },
+      { texto: 'De día, aplica protector solar para cuidar el tono de tu piel.' }
+    ],
+    ingredientes: ['Miel de abeja', 'Arroz', 'Albahaca'],
+    advertencia: 'No usar si tienes alergia a los productos de la colmena.',
+    completado: ['beneficios (títulos)', 'uso', 'advertencia']
+  },
+  {
+    id: 'jabon-amapola-sabila',
+    nombre: 'Jabón Medicinal de Semillas de Amapola y Sábila',
+    nombreCorto: 'Jabón amapola y sábila',
+    imagen: 'img/productos/jabon-amapola-sabila.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: '2 a 3 veces por semana',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Jabón exfoliante con semillas de amapola y sábila que renueva la superficie de la piel y la deja hidratada, fresca y con una textura más lisa.',
+    beneficios: [
+      { titulo: 'Exfoliación', texto: 'Las semillas de amapola ayudan a retirar células muertas de la superficie de la piel.' },
+      { titulo: 'Hidratación', texto: 'La sábila contribuye a mantener la piel suave y acondicionada.' },
+      { titulo: 'Frescura', texto: 'Brinda una agradable sensación de limpieza y bienestar.' },
+      { titulo: 'Suavidad', texto: 'Ayuda a mejorar la textura de la piel, dejándola más lisa y cuidada.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece la piel y pasa el jabón directamente con movimientos circulares suaves.' },
+      { texto: 'Insiste en codos, rodillas y talones; en el rostro, hazlo con más delicadeza.' },
+      { texto: 'Enjuaga con abundante agua y aplica hidratante.' }
+    ],
+    ingredientes: ['Semillas de amapola', 'Sábila'],
+    advertencia: 'No exfoliar piel irritada, quemada por el sol o con heridas. No usar más de 3 veces por semana en el rostro.',
+    completado: ['resumen', 'uso', 'advertencia', 'momento']
+  },
+  {
+    id: 'jabon-curcuma',
+    nombre: 'Jabón Medicinal de Cúrcuma',
+    nombreCorto: 'Jabón de cúrcuma',
+    imagen: 'img/productos/jabon-curcuma.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'Mañana y noche',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Jabón con cúrcuma, la raíz dorada conocida por su poder antioxidante, para pieles grasas o con tendencia a barritos que buscan una apariencia más limpia, uniforme y luminosa.',
+    beneficios: [
+      { titulo: 'Control de grasa', texto: 'Ayuda a retirar el exceso de grasa y las impurezas.' },
+      { titulo: 'Piel con barritos', texto: 'Ideal para pieles con tendencia a barritos y espinillas.' },
+      { titulo: 'Luminosidad', texto: 'Contribuye a una apariencia más uniforme y luminosa.' },
+      { titulo: 'Frescura', texto: 'Deja una agradable sensación de limpieza.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece el rostro con agua tibia y haz espuma entre tus manos.' },
+      { texto: 'Masajea suavemente por 1 minuto, en especial en la zona T.' },
+      { texto: 'Enjuaga con abundante agua y seca a toques.' }
+    ],
+    ingredientes: ['Cúrcuma'],
+    advertencia: 'La cúrcuma puede teñir de amarillo toallas y jaboneras claras. Evitar el contacto con los ojos.',
+    completado: ['resumen', 'beneficios (títulos)', 'uso', 'advertencia']
+  },
+  {
+    id: 'jabon-yage',
+    nombre: 'Jabón Medicinal de Yagé',
+    nombreCorto: 'Jabón de yagé',
+    imagen: 'img/productos/jabon-yage.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'En tus rituales de limpieza',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Inspirado en la riqueza botánica de nuestra Amazonía y en los saberes ancestrales que honran las plantas como parte de la vida.',
+    beneficios: [
+      { titulo: 'Limpieza', texto: 'Limpia suavemente la piel y ayuda a retirar impurezas.' },
+      { titulo: 'Bienestar', texto: 'Brinda una sensación de frescura y bienestar.' },
+      { titulo: 'Renovación', texto: 'Ideal para acompañar rituales personales de limpieza energética y renovación interior.' },
+      { titulo: 'Conexión', texto: 'Invita a un momento de conexión con la naturaleza, la intención y la memoria ancestral.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Antes del baño, tómate un momento para respirar y poner una intención.' },
+      { texto: 'Haz espuma y lava el cuerpo de la cabeza hacia los pies.' },
+      { texto: 'Enjuaga con abundante agua, dejando ir lo que ya no necesitas.' }
+    ],
+    ingredientes: ['Yagé', 'Aceites vegetales'],
+    advertencia: 'Uso externo exclusivamente. Evitar el contacto con los ojos.',
+    completado: ['beneficios (títulos)', 'uso', 'advertencia', 'ingrediente: aceites vegetales']
+  },
+  {
+    id: 'jabon-romero',
+    nombre: 'Jabón Medicinal de Romero',
+    nombreCorto: 'Jabón de romero',
+    imagen: 'img/productos/jabon-romero.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: 'Cabello y cuerpo',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Romero: planta medicinal y ancestral, reconocida por su fuerza, aroma y vitalidad. Tradicionalmente asociada con la protección y la renovación, ayuda a cuidar el cabello, revitalizar el cuero cabelludo y brindar frescura a la piel.',
+    beneficios: [
+      { titulo: 'Cabello', texto: 'Ayuda a cuidar el cabello y revitalizar el cuero cabelludo.' },
+      { titulo: 'Frescura', texto: 'Su aroma herbal brinda frescura a la piel.' },
+      { titulo: 'Protección', texto: 'Planta tradicionalmente asociada con la protección y la renovación.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Para el cabello: humedécelo, frota el jabón directamente sobre el cuero cabelludo y haz espuma.' },
+      { texto: 'Masajea con las yemas de los dedos durante 2 minutos.' },
+      { texto: 'Enjuaga muy bien con abundante agua.' },
+      { texto: 'También puedes usarlo en el cuerpo como jabón de baño diario.' }
+    ],
+    ingredientes: ['Romero', 'Aceites vegetales'],
+    advertencia: 'Evitar el contacto con los ojos. Guardar en jabonera con buen drenaje.',
+    completado: ['beneficios', 'uso', 'advertencia', 'ingrediente: aceites vegetales']
+  },
+  {
+    id: 'jabon-canela-sal',
+    nombre: 'Jabón Medicinal de Canela, Sal Marina y Anís',
+    nombreCorto: 'Jabón canela y sal',
+    imagen: 'img/productos/jabon-canela-sal-anis.jpg',
+    categoria: 'jabones',
+    gramaje: '',
+    momento: '2 a 3 veces por semana',
+    precio: 15000,
+    precioAnterior: 20000,
+    resumen: 'Jabón exfoliante con sal marina, canela y anís. La sal renueva y suaviza la piel, la canela aporta calidez y activa la circulación, y el anís regala un aroma dulce que relaja los sentidos.',
+    beneficios: [
+      { titulo: 'Exfoliación', texto: 'Los cristales de sal marina ayudan a retirar células muertas.' },
+      { titulo: 'Circulación', texto: 'La canela aporta una sensación cálida y estimulante.' },
+      { titulo: 'Aroma relajante', texto: 'El anís envuelve el baño en un aroma dulce y reconfortante.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Humedece la piel del cuerpo con agua tibia.' },
+      { texto: 'Pasa el jabón con movimientos circulares suaves, sin presionar.' },
+      { texto: 'Deja actuar la espuma 1 minuto y enjuaga.' },
+      { texto: 'Aplica una crema o mantequilla corporal para hidratar.' }
+    ],
+    ingredientes: ['Canela', 'Sal marina', 'Anís'],
+    advertencia: 'Solo para el cuerpo; no usar en el rostro ni sobre heridas, piel recién depilada o irritada.',
+    completado: ['resumen', 'beneficios', 'uso', 'advertencia', 'momento (el documento no traía descripción)']
+  },
+
+  /* ---------- Aromas y armonía ---------- */
+  {
+    id: 'vela',
+    nombre: 'Vela Aromática Ritual',
+    nombreCorto: 'Vela aromática',
+    imagen: 'img/vela-aromatica.jpeg',
+    categoria: 'ambiente',
+    gramaje: '90 g',
+    momento: 'Durante el ritual',
+    precio: null,
+    precioAnterior: null,
+    resumen: 'Vela artesanal a base de ceras naturales y esencia de manzanilla, creada para armonizar el ambiente durante tu ritual.',
+    beneficios: [
+      { titulo: 'Armonización', texto: 'Crea una atmósfera tranquila e íntima.' },
+      { titulo: 'Aceite de manzanilla', texto: 'Favorece la reducción del estrés.' },
+      { titulo: 'Quemado limpio', texto: 'Ceras puras sin toxinas ni humo denso.' }
+    ],
+    usoEnPasos: false,
+    uso: [
+      { titulo: 'Cuándo', texto: 'Mientras realizas el ritual de cuidado o en momentos de descanso personal.' },
+      { titulo: 'Dónde', texto: 'En un espacio cómodo y ventilado.' }
+    ],
+    ingredientes: ['Cera vegetal', 'Cera de abeja', 'Aceite de manzanilla'],
+    advertencia: 'No dejar encendida cerca de niños, mascotas ni materiales inflamables.',
+    completado: []
+  },
+  {
+    id: 'armonizador',
+    nombre: 'Armonizador de Plantas Medicinales',
+    nombreCorto: 'Armonizador de plantas',
+    imagen: 'img/productos/armonizador-plantas.jpg',
+    categoria: 'ambiente',
+    gramaje: '',
+    momento: 'Al final del día',
+    precio: 25000,
+    precioAnterior: 30000,
+    resumen: 'Bruma ancestral, una sinergia herbal de romero, albahaca, anís y menta formulada para liberar tensiones acumuladas y devolverle la serenidad a tu cuerpo, tu mente y tu espacio.',
+    beneficios: [
+      { titulo: 'Libera tensiones', texto: 'Alivia la carga del día cuando el cansancio o el estrés se sienten pesados.' },
+      { titulo: 'Enraíza', texto: 'En la planta de los pies, afloja el cuerpo antes de descansar.' },
+      { titulo: 'Armoniza', texto: 'Limpia, equilibra y armoniza tu energía y tu espacio.' }
+    ],
+    usoEnPasos: true,
+    uso: [
+      { texto: 'Agita el frasco antes de usar.' },
+      { texto: 'Rocía unas atomizaciones en la espalda y en la planta de los pies, o alrededor del cuerpo y del ambiente.' },
+      { texto: 'Haz un suave masaje circular en la zona.' },
+      { texto: 'Inhala profundamente su aroma herbal y permite que la serenidad de las plantas haga su trabajo.' }
+    ],
+    ingredientes: ['Romero', 'Albahaca', 'Anís', 'Menta', 'Aceites esenciales'],
+    advertencia: 'Uso externo. No rociar en el rostro ni cerca de los ojos. Mantener fuera del alcance de los niños.',
+    completado: ['paso 1 (agitar)', 'advertencia']
+  },
+  {
+    id: 'aceite-citronela',
+    nombre: 'Aceite Esencial de Citronela',
+    nombreCorto: 'Aceite de citronela',
+    imagen: 'img/productos/aceite-citronela.jpg',
+    categoria: 'ambiente',
+    gramaje: '10 ml',
+    momento: 'Cuando lo necesites',
+    precio: 60000,
+    precioAnterior: 65000,
+    resumen: 'Esencia ancestral de armonía, amor y buena energía. Desde los saberes transmitidos por nuestras abuelas, la citronela se asocia con la renovación de las energías, la alegría y la apertura del corazón.',
+    beneficios: [
+      { titulo: 'Buena energía', texto: 'Renueva el ambiente para recibir cada día con pensamientos positivos.' },
+      { titulo: 'Amor', texto: 'Simboliza el cariño, la dulzura y la disposición para recibir y compartir amor.' },
+      { titulo: 'Armonía', texto: 'Acompaña momentos de tranquilidad, equilibrio y conexión interior.' },
+      { titulo: 'Espacios renovados', texto: 'Llena el entorno de una fragancia fresca que invita a la alegría.' }
+    ],
+    usoEnPasos: false,
+    uso: [
+      { titulo: 'Ritual de las abuelas', texto: 'Usa su aroma como parte de un momento especial, acompañando tus intenciones de amor, armonía y buenos pensamientos.' },
+      { titulo: 'En la piel', texto: 'Desliza el roll-on en muñecas o cuello y respira su aroma.' },
+      { titulo: 'En el ambiente', texto: 'Pon unas gotas en un difusor o en un pañuelo cerca de ti.' }
+    ],
+    ingredientes: ['Aceite esencial de citronela'],
+    advertencia: 'Haz una prueba en una zona pequeña de la piel antes del primer uso. Evitar los ojos y las mucosas. No usar en niños pequeños ni durante el embarazo sin consultar a un profesional de la salud.',
+    completado: ['uso (en la piel y en el ambiente; la foto muestra un roll-on)', 'advertencia']
+  }
+];
+
+/* --------------------------------------------------------------------------
+   1b. COMBINACIONES: "Rituales de la selva"
+   --------------------------------------------------------------------------
+   Para agregar una combinación nueva basta con copiar un objeto de este
+   arreglo y cambiar sus datos. Cada paso apunta a un producto por su id.
+   El temporizador es opcional: si una combinación no lo necesita, se borra.
+   -------------------------------------------------------------------------- */
+const COMBINACIONES = [
+  {
+    id: 'ritual-acai',
+    nombre: 'Ritual de Açaí',
+    lema: 'Bienestar facial en tres pasos',
+    resumen: 'Tres pasos integrados para transformar el cuidado diario en un momento de conexión con la naturaleza del Putumayo.',
+    especificaciones: [
+      { icono: 'fa-solid fa-box-open', titulo: 'Incluye', texto: 'Vela aromática, jabón exfoliante y ungüento mágico' },
+      { icono: 'fa-regular fa-clock', titulo: 'Duración', texto: '15 a 20 minutos' },
+      { icono: 'fa-solid fa-calendar-days', titulo: 'Frecuencia', texto: 'Pasos 1 y 2 mañana y noche; paso 3 solo en la noche' },
+      { icono: 'fa-solid fa-spa', titulo: 'Ideal para', texto: 'Piel del rostro apagada, cansada o que necesita nutrición' }
+    ],
+    completado: ['especificaciones: duración e ideal para'],
+    pasos: [
+      {
+        producto: 'vela',
+        fase: 'Ambientación',
+        icono: 'fa-solid fa-fire-flame-curved',
+        titulo: 'Armoniza con la Vela Aromática',
+        corto: 'Prepara el espacio, reduce el estrés y abre los sentidos.',
+        texto: 'Enciende la vela de ceras vegetales y manzanilla en un lugar tranquilo. Prepara el espacio, reduce el estrés y abre los sentidos.'
+      },
+      {
+        producto: 'jabon',
+        fase: 'Limpieza y exfoliación',
+        icono: 'fa-solid fa-soap',
+        titulo: 'Renueva con el Jabón de Açaí',
+        corto: 'Limpieza suave que retira impurezas. Mañana y noche.',
+        texto: 'Genera espuma en tus manos, masajea el rostro circularmente durante 1 minuto y deja actuar 2 minutos antes de enjuagar con abundante agua.'
+      },
+      {
+        producto: 'unguento',
+        fase: 'Nutrición nocturna',
+        icono: 'fa-solid fa-moon',
+        titulo: 'Repara con el Ungüento Mágico',
+        corto: 'Una pequeña porción sobre piel limpia, solo en la noche.',
+        texto: 'Toma solo una pequeña porción con la punta de la palita y distribúyela suavemente sobre el rostro, el contorno de ojos, el cuello y las manos.'
+      }
+    ],
+    temporizador: {
+      paso: 2,
+      texto: 'El jabón exfoliante funciona mejor con los tiempos correctos: masajea el rostro en círculos durante 1 minuto y deja actuar 2 minutos antes de enjuagar. Presiona iniciar y el temporizador te avisa cuándo cambiar.',
+      instrucciones: [
+        'Lava tus manos y genera abundante espuma.',
+        'Inicia el temporizador y masajea en círculos.',
+        'Cuando cambie la fase, deja actuar sin frotar.',
+        'Al terminar, enjuaga con abundante agua.'
+      ],
+      fases: [
+        { nombre: 'Masaje circular', segundos: 60 },
+        { nombre: 'Dejar actuar', segundos: 120 }
+      ],
+      final: 'Enjuaga con agua'
     }
   }
 ];
@@ -154,6 +653,42 @@ const icono = (clases) => crear('i', { clase: clases, atributos: { 'aria-hidden'
 const normalizar = (texto) => texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 const buscarProducto = (id) => PRODUCTOS.find((producto) => producto.id === id);
+const buscarCombinacion = (id) => COMBINACIONES.find((combinacion) => combinacion.id === id);
+
+// Combinaciones en las que aparece un producto (filter + some)
+const combinacionesDe = (id) =>
+  COMBINACIONES.filter((combinacion) => combinacion.pasos.some((paso) => paso.producto === id));
+
+// 25000 -> "$25.000" (formato de pesos colombianos)
+const formatoPrecio = (valor) => `$${Number(valor).toLocaleString('es-CO')}`;
+
+// ['a', 'b', 'c'] -> "a, b y c"
+const unirLista = (items) =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+
+// Etiquetas de precio y peso (si un dato no existe, no se muestra)
+function crearPrecio(producto) {
+  if (!producto.precio) {
+    return crear('p', { clase: 'precio' }, [crear('span', { clase: 'precio-consultar', texto: 'Precio a consultar' })]);
+  }
+  const hijos = [crear('strong', { texto: formatoPrecio(producto.precio) })];
+  if (producto.precioAnterior && producto.precioAnterior > producto.precio) {
+    hijos.push(crear('s', {
+      texto: formatoPrecio(producto.precioAnterior),
+      atributos: { 'aria-label': `Antes ${formatoPrecio(producto.precioAnterior)}` }
+    }));
+  }
+  return crear('p', { clase: 'precio' }, hijos);
+}
+
+function crearDatosProducto(producto) {
+  const datos = crear('div', { clase: 'datos-producto' });
+  if (producto.gramaje) {
+    datos.append(crear('span', { clase: 'dato' }, [icono('fa-solid fa-weight-hanging'), document.createTextNode(producto.gramaje)]));
+  }
+  datos.append(crear('span', { clase: 'dato verde' }, [icono('fa-regular fa-clock'), document.createTextNode(producto.momento)]));
+  return datos;
+}
 
 const hayBootstrap = () => typeof window.bootstrap !== 'undefined';
 
@@ -305,7 +840,10 @@ function renderizarPanelLista() {
       crear('img', { atributos: { src: producto.imagen, alt: '', loading: 'lazy' } }),
       crear('div', {}, [
         crear('h4', { texto: producto.nombre }),
-        crear('small', { texto: `${producto.gramaje} · Paso ${producto.ritual.paso} del ritual` })
+        crear('small', {
+          texto: [producto.precio ? formatoPrecio(producto.precio) : 'Precio a consultar', producto.gramaje]
+            .filter(Boolean).join(' · ')
+        })
       ]),
       crear('button', {
         clase: 'btn-quitar',
@@ -315,19 +853,39 @@ function renderizarPanelLista() {
     contenedor.append(item);
   });
 
-  // ¿Tiene el ritual completo? (filter + map sobre los pasos que faltan)
-  const pasosEnLista = productos.map((producto) => producto.ritual.paso);
-  const faltantes = PRODUCTOS.filter((producto) => !pasosEnLista.includes(producto.ritual.paso));
+  // Total aproximado (reduce) y estado de cada ritual de la selva (filter + every)
+  const total = productos.reduce((suma, producto) => suma + (producto.precio || 0), 0);
+  const sinPrecio = productos.filter((producto) => !producto.precio).length;
   const estado = $('#estadoRitual');
-  if (faltantes.length === 0) {
-    estado.innerHTML = '<i class="fa-solid fa-star text-morado me-1" aria-hidden="true"></i><strong>¡Tienes el ritual completo!</strong> Los 3 pasos están en tu lista.';
-  } else {
-    const nombres = faltantes.map((producto) => `paso ${producto.ritual.paso} (${producto.nombreCorto.toLowerCase()})`).join(' y ');
-    estado.textContent = `Para completar el ritual te falta el ${nombres}.`;
+  estado.replaceChildren();
+
+  if (total > 0) {
+    estado.append(crear('span', { clase: 'd-block mb-1' }, [
+      crear('strong', { texto: `Total aproximado: ${formatoPrecio(total)}` }),
+      document.createTextNode(sinPrecio > 0 ? ` (+ ${sinPrecio} a consultar)` : '')
+    ]));
   }
 
+  COMBINACIONES.forEach((combinacion) => {
+    const ids = combinacion.pasos.map((paso) => paso.producto);
+    const enLista = ids.filter(estaEnLista);
+    if (enLista.length === 0) return;
+    if (enLista.length === ids.length) {
+      estado.append(crear('span', { clase: 'd-block' }, [
+        icono('fa-solid fa-star text-morado me-1'),
+        crear('strong', { texto: `¡Tienes el ${combinacion.nombre} completo!` })
+      ]));
+    } else {
+      const faltan = ids.filter((id) => !estaEnLista(id)).map((id) => buscarProducto(id).nombreCorto.toLowerCase());
+      estado.append(crear('span', { clase: 'd-block', texto: `Para completar el ${combinacion.nombre} te falta: ${unirLista(faltan)}.` }));
+    }
+  });
+
   // Mensaje listo para enviar
-  const lineas = productos.map((producto) => `• ${producto.nombre} (${producto.gramaje})`).join('\n');
+  const lineas = productos.map((producto) => {
+    const detalles = [producto.gramaje, producto.precio ? formatoPrecio(producto.precio) : ''].filter(Boolean).join(' · ');
+    return `• ${producto.nombre}${detalles ? ` (${detalles})` : ''}`;
+  }).join('\n');
   const mensaje = `Hola, Divina Selva Jáshnan. Quisiera recibir información sobre:\n${lineas}\n\n¡Gracias!`;
   $('#listaWhatsapp').href = enlaceWhatsapp(mensaje);
   $('#listaCorreo').href = enlaceCorreo('Consulta de productos · Divina Selva Jáshnan', mensaje);
@@ -363,8 +921,8 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
   }, { once: true });
 
   const etiqueta = crear('span', {
-    clase: producto.categoria === 'piel' ? 'etiqueta' : 'etiqueta verde',
-    texto: `Paso ${producto.ritual.paso} · ${producto.ritual.fase}`
+    clase: producto.categoria === 'ambiente' ? 'etiqueta verde' : 'etiqueta',
+    texto: CATEGORIAS[producto.categoria]
   });
 
   const botonFavorito = crear('button', {
@@ -376,11 +934,6 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
     clase: 'producto-imagen',
     atributos: { 'data-ver-producto': producto.id, role: 'presentation', style: 'cursor:pointer' }
   }, [imagen, etiqueta, botonFavorito]);
-
-  const datos = crear('div', { clase: 'datos-producto' }, [
-    crear('span', { clase: 'dato' }, [icono('fa-solid fa-weight-hanging'), document.createTextNode(producto.gramaje)]),
-    crear('span', { clase: 'dato verde' }, [icono('fa-regular fa-clock'), document.createTextNode(producto.momento)])
-  ]);
 
   const acciones = crear('div', { clase: 'producto-acciones' }, [
     crear('button', {
@@ -398,7 +951,8 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
   const cuerpo = crear('div', { clase: 'producto-cuerpo' }, [
     crear('h3', { texto: producto.nombre }),
     crear('p', { texto: producto.resumen }),
-    datos,
+    crearPrecio(producto),
+    crearDatosProducto(producto),
     acciones
   ]);
 
@@ -411,9 +965,8 @@ function iniciarDestacados() {
   const contenedor = $('#destacados');
   if (!contenedor) return;
 
-  // Se ordenan según el paso del ritual (copia con [...] para no alterar el original)
-  const ordenados = [...PRODUCTOS].sort((a, b) => a.ritual.paso - b.ritual.paso);
-  ordenados.forEach((producto) => {
+  // Solo los productos marcados como destacados (filter)
+  PRODUCTOS.filter((producto) => producto.destacado).forEach((producto) => {
     const columna = crearTarjetaProducto(producto);
     columna.classList.add('revelar');
     contenedor.append(columna);
@@ -615,6 +1168,21 @@ function contenidoPestana(producto, pestana) {
   return panel;
 }
 
+// "Forma parte del Ritual de Açaí": enlace a la sección de combinaciones
+function enlaceRituales(producto) {
+  const combinaciones = combinacionesDe(producto.id);
+  if (combinaciones.length === 0) return null;
+  const parrafo = crear('p', { clase: 'small text-suave mb-3' }, [icono('fa-solid fa-leaf text-verde me-1'), document.createTextNode('Forma parte del ')]);
+  combinaciones.forEach((combinacion, indice) => {
+    if (indice > 0) parrafo.append(document.createTextNode(indice === combinaciones.length - 1 ? ' y ' : ', '));
+    parrafo.append(crear('a', {
+      texto: combinacion.nombre,
+      atributos: { href: `galeria.html?ritual=${combinacion.id}#rituales`, 'data-ir-ritual': combinacion.id }
+    }));
+  });
+  return parrafo;
+}
+
 function abrirDetalle(id) {
   const producto = buscarProducto(id);
   const ventana = $('#modalProducto');
@@ -672,13 +1240,12 @@ function abrirDetalle(id) {
   }, [icono('fa-regular fa-heart me-2'), crear('span', { texto: 'Agregar a mi lista' })]);
 
   const info = crear('div', { clase: 'detalle-info' }, [
-    crear('span', { clase: 'eyebrow', texto: `Paso ${producto.ritual.paso} · ${producto.ritual.fase}` }),
+    crear('span', { clase: 'eyebrow', texto: CATEGORIAS[producto.categoria] }),
     crear('h2', { clase: 'mt-2', texto: producto.nombre, atributos: { id: 'modalTitulo' } }),
     crear('p', { clase: 'text-suave', texto: producto.resumen }),
-    crear('div', { clase: 'datos-producto' }, [
-      crear('span', { clase: 'dato' }, [icono('fa-solid fa-weight-hanging'), document.createTextNode(producto.gramaje)]),
-      crear('span', { clase: 'dato verde' }, [icono('fa-regular fa-clock'), document.createTextNode(producto.momento)])
-    ]),
+    crearPrecio(producto),
+    crearDatosProducto(producto),
+    enlaceRituales(producto),
     barra,
     panel,
     crear('div', { clase: 'd-flex flex-wrap gap-2 mt-4' }, [
@@ -749,13 +1316,17 @@ function iniciarIngredientes() {
     return acumulado;
   }, {});
 
+  // Se omiten los nombres genéricos y se muestran los 8 ingredientes más usados
+  const GENERICOS = ['Aceites vegetales', 'Mantecas vegetales', 'Aceites esenciales', 'Plantas medicinales'];
   Object.entries(mapa)
+    .filter(([ingrediente]) => !GENERICOS.includes(ingrediente))
     .sort((a, b) => b[1].length - a[1].length) // primero los más usados
+    .slice(0, 8)
     .forEach(([ingrediente, productos], indice) => {
       const tarjeta = crear('div', { clase: 'tarjeta h-100 py-4' }, [
         crear('span', { clase: indice % 2 === 0 ? 'icono-grande mb-3' : 'icono-grande verde mb-3' }, [icono('fa-solid fa-leaf')]),
         crear('h3', { clase: 'h5', texto: ingrediente }),
-        crear('p', { clase: 'small mb-0', texto: `Presente en: ${productos.join(' y ')}` })
+        crear('p', { clase: 'small mb-0', texto: `Presente en: ${unirLista(productos)}` })
       ]);
       const columna = crear('div', { clase: 'col-6 col-md-4 col-lg-3 revelar' }, [tarjeta]);
       contenedor.append(columna);
@@ -763,17 +1334,138 @@ function iniciarIngredientes() {
 }
 
 /* --------------------------------------------------------------------------
-   10. EL RITUAL: pasos interactivos
+   10. RITUALES DE LA SELVA: combinaciones con su paso a paso (catálogo)
+   --------------------------------------------------------------------------
+   Todo se dibuja a partir del arreglo COMBINACIONES: para sumar una
+   combinación nueva no hay que tocar el HTML.
    -------------------------------------------------------------------------- */
-function iniciarPasosRitual() {
-  const botones = $$('.paso[data-paso]');
-  const detalle = $('#detallePaso');
-  if (botones.length === 0 || !detalle) return;
+let detenerTemporizador = null; // función para apagar el temporizador al cambiar de ritual
+
+function crearEspecificaciones(combinacion) {
+  const fila = crear('div', { clase: 'row g-3 mb-4' });
+  combinacion.especificaciones.forEach(({ icono: claseIcono, titulo, texto }, indice) => {
+    fila.append(crear('div', { clase: 'col-sm-6 col-lg-3' }, [
+      crear('div', { clase: 'tarjeta h-100 py-4' }, [
+        crear('span', { clase: indice % 2 === 0 ? 'icono-grande mb-3' : 'icono-grande verde mb-3' }, [icono(claseIcono)]),
+        crear('h4', { clase: 'h6 fw-bold', texto: titulo }),
+        crear('p', { clase: 'small mb-0', texto })
+      ])
+    ]));
+  });
+  return fila;
+}
+
+function crearBotonesPasos(combinacion) {
+  const columnas = combinacion.pasos.length >= 3 ? 'col-md-4' : 'col-md-6';
+  const fila = crear('div', { clase: 'row g-4', atributos: { role: 'tablist', 'aria-label': `Pasos del ${combinacion.nombre}` } });
+
+  combinacion.pasos.forEach((paso, indice) => {
+    const numero = indice + 1;
+    const fondo = indice % 2 === 0 ? 'background:var(--lila-fondo);color:var(--morado)' : 'background:#E2F4F1;color:var(--verde-oscuro)';
+    fila.append(crear('div', { clase: columnas }, [
+      crear('button', {
+        clase: 'paso',
+        atributos: { type: 'button', role: 'tab', 'aria-selected': 'false', 'aria-controls': 'detallePaso', 'data-paso': numero }
+      }, [
+        crear('span', { clase: 'numero', texto: String(numero).padStart(2, '0') }),
+        crear('span', {
+          clase: 'icono-grande d-inline-flex align-items-center justify-content-center rounded-3 mb-3',
+          atributos: { style: `width:48px;height:48px;${fondo}` }
+        }, [icono(paso.icono)]),
+        crear('small', { texto: `Paso ${numero} · ${paso.fase}` }),
+        crear('h3', { texto: paso.titulo }),
+        crear('p', { texto: paso.corto })
+      ])
+    ]));
+  });
+  return fila;
+}
+
+function crearTemporizador(combinacion) {
+  const config = combinacion.temporizador;
+  const minutos = (segundos) => (segundos % 60 === 0 ? `${segundos / 60} min` : `${segundos} s`);
+
+  const instrucciones = crear('ol', { clase: 'text-suave small ps-3 mb-0' });
+  config.instrucciones.forEach((texto) => instrucciones.append(crear('li', { texto })));
+
+  const fases = crear('div', { clase: 'fases' });
+  config.fases.forEach((fase, indice) => {
+    fases.append(crear('span', { clase: 'fase', texto: `${indice + 1} · ${fase.nombre} (${minutos(fase.segundos)})`, atributos: { 'data-fase': indice } }));
+  });
+
+  return crear('div', { clase: 'row align-items-center g-4 g-lg-5 mt-2' }, [
+    crear('div', { clase: 'col-lg-6' }, [
+      crear('span', { clase: 'eyebrow', texto: 'Herramienta' }),
+      crear('h3', { clase: 'titulo-seccion h2' }, [document.createTextNode('Temporizador del '), crear('em', { texto: `paso ${config.paso}` })]),
+      crear('p', { clase: 'text-suave', texto: config.texto }),
+      instrucciones
+    ]),
+    crear('div', { clase: 'col-lg-6' }, [
+      crear('div', { clase: 'temporizador text-center' }, [
+        crear('div', { clase: 'reloj', atributos: { id: 'reloj' } }, [
+          crear('div', { clase: 'reloj-texto' }, [
+            crear('strong', { texto: '00:00', atributos: { id: 'relojTiempo' } }),
+            crear('span', { texto: 'Listo para iniciar', atributos: { id: 'relojFase' } })
+          ])
+        ]),
+        fases,
+        crear('div', { clase: 'd-flex justify-content-center gap-2 flex-wrap' }, [
+          crear('button', { clase: 'btn btn-morado', atributos: { type: 'button', id: 'btnIniciar' } }, [icono('fa-solid fa-play me-2'), crear('span', { texto: 'Iniciar' })]),
+          crear('button', { clase: 'btn btn-contorno-morado', atributos: { type: 'button', id: 'btnReiniciar' } }, [icono('fa-solid fa-rotate-left me-2'), document.createTextNode('Reiniciar')])
+        ])
+      ])
+    ])
+  ]);
+}
+
+function mostrarRitual(combinacion) {
+  const contenedor = $('#ritualActivo');
+  if (!contenedor || !combinacion) return;
+
+  if (detenerTemporizador) detenerTemporizador();
+  detenerTemporizador = null;
+
+  // Botones del selector (solo se ven cuando hay más de una combinación)
+  $$('[data-ritual]').forEach((boton) => {
+    const activo = boton.dataset.ritual === combinacion.id;
+    boton.classList.toggle('activo', activo);
+    boton.setAttribute('aria-pressed', String(activo));
+  });
+
+  const idsProductos = combinacion.pasos.map((paso) => paso.producto);
+
+  const botonAgregar = crear('button', { clase: 'btn btn-morado', atributos: { type: 'button', 'data-agregar-ritual': combinacion.id } }, [
+    icono('fa-solid fa-heart me-2'), document.createTextNode('Agregar el ritual a mi lista')
+  ]);
+
+  const encabezado = crear('div', { clase: 'row align-items-end g-3 mb-4' }, [
+    crear('div', { clase: 'col-lg-8' }, [
+      crear('span', { clase: 'eyebrow', texto: combinacion.lema }),
+      crear('h3', { clase: 'titulo-seccion h2 mb-2', texto: combinacion.nombre }),
+      crear('p', { clase: 'text-suave mb-0', texto: combinacion.resumen })
+    ]),
+    crear('div', { clase: 'col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end' }, [
+      botonAgregar,
+      crear('a', { clase: 'btn btn-contorno-morado', texto: 'Consultar', atributos: { href: `contacto.html?producto=${combinacion.id}` } })
+    ])
+  ]);
+
+  const detalle = crear('div', { clase: 'detalle-paso', atributos: { id: 'detallePaso', role: 'tabpanel', 'aria-live': 'polite' } });
+
+  contenedor.replaceChildren(
+    encabezado,
+    crearEspecificaciones(combinacion),
+    crearBotonesPasos(combinacion),
+    detalle
+  );
+  if (combinacion.temporizador) contenedor.append(crearTemporizador(combinacion));
+
+  const botones = $$('.paso[data-paso]', contenedor);
 
   const mostrarPaso = (numero) => {
-    const producto = PRODUCTOS.find((p) => p.ritual.paso === numero);
-    if (!producto) return;
-    const { ritual } = producto; // desestructuración del objeto
+    const paso = combinacion.pasos[numero - 1];
+    const producto = buscarProducto(paso.producto);
+    if (!paso || !producto) return;
 
     botones.forEach((boton) => {
       const activo = Number(boton.dataset.paso) === numero;
@@ -789,15 +1481,15 @@ function iniciarPasosRitual() {
       consejos.append(li);
     });
 
-    const siguiente = numero === PRODUCTOS.length ? 1 : numero + 1;
+    const siguiente = numero === combinacion.pasos.length ? 1 : numero + 1;
 
     const texto = crear('div', { clase: 'col-md-7 texto' }, [
-      crear('span', { clase: 'eyebrow', texto: `Paso ${ritual.paso} · ${ritual.fase}` }),
-      crear('h3', { clase: 'mt-2', texto: ritual.titulo }),
-      crear('p', { clase: 'text-suave', texto: ritual.texto }),
+      crear('span', { clase: 'eyebrow', texto: `Paso ${numero} · ${paso.fase}` }),
+      crear('h3', { clase: 'mt-2', texto: paso.titulo }),
+      crear('p', { clase: 'text-suave', texto: paso.texto }),
       consejos,
       crear('div', { clase: 'd-flex flex-wrap gap-2 mt-3' }, [
-        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ver producto', atributos: { href: `galeria.html?ver=${producto.id}` } }),
+        crear('button', { clase: 'btn btn-morado btn-sm', texto: 'Ver producto', atributos: { type: 'button', 'data-ver-producto': producto.id } }),
         crear('button', {
           clase: 'btn btn-contorno-morado btn-sm',
           texto: siguiente === 1 ? 'Volver al paso 1' : `Siguiente: paso ${siguiente}`,
@@ -806,12 +1498,8 @@ function iniciarPasosRitual() {
       ])
     ]);
 
-    const fila = crear('div', { clase: 'row g-0' }, [
-      crear('div', { clase: 'col-md-5 foto' }, [crear('img', { atributos: { src: producto.imagen, alt: producto.nombre } })]),
-      texto
-    ]);
-
-    detalle.replaceChildren(fila);
+    const foto = crear('img', { atributos: { src: producto.imagen, alt: producto.nombre } });
+    detalle.replaceChildren(crear('div', { clase: 'row g-0' }, [crear('div', { clase: 'col-md-5 foto' }, [foto]), texto]));
     detalle.classList.remove('cambio');
     void detalle.offsetWidth;
     detalle.classList.add('cambio');
@@ -833,21 +1521,71 @@ function iniciarPasosRitual() {
     botones[numero - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
+  // Agrega a "Mi lista" los productos del ritual que aún no están
+  botonAgregar.addEventListener('click', () => {
+    const faltan = idsProductos.filter((id) => !estaEnLista(id));
+    if (faltan.length === 0) {
+      mostrarAviso(`El ${combinacion.nombre} ya está completo en tu lista`, 'fa-solid fa-star');
+      return;
+    }
+    miLista.push(...faltan);
+    almacen.guardar(CLAVE_LISTA, miLista);
+    actualizarVistasLista(true);
+    mostrarAviso(`${combinacion.nombre} agregado a tu lista`, 'fa-solid fa-heart');
+  });
+
   mostrarPaso(1);
+  if (combinacion.temporizador) detenerTemporizador = iniciarTemporizador(combinacion.temporizador);
+}
+
+function iniciarRituales() {
+  const seccion = $('#rituales');
+  if (!seccion || COMBINACIONES.length === 0) return;
+
+  // Selector de combinaciones (aparece cuando haya dos o más)
+  const selector = $('#selectorRituales');
+  if (selector && COMBINACIONES.length > 1) {
+    COMBINACIONES.forEach((combinacion) => {
+      selector.append(crear('button', {
+        clase: 'filtro',
+        texto: combinacion.nombre,
+        atributos: { type: 'button', 'data-ritual': combinacion.id, 'aria-pressed': 'false' }
+      }));
+    });
+    selector.addEventListener('click', (evento) => {
+      const boton = evento.target.closest('[data-ritual]');
+      if (boton) mostrarRitual(buscarCombinacion(boton.dataset.ritual));
+    });
+  } else if (selector) {
+    selector.remove();
+  }
+
+  // galeria.html?ritual=ritual-acai abre esa combinación
+  const pedido = buscarCombinacion(new URLSearchParams(window.location.search).get('ritual'));
+  mostrarRitual(pedido || COMBINACIONES[0]);
+
+  // Enlace "Forma parte del ..." dentro de la ficha de producto
+  document.addEventListener('click', (evento) => {
+    const enlace = evento.target.closest('[data-ir-ritual]');
+    if (!enlace) return;
+    evento.preventDefault();
+    const ventana = $('#modalProducto');
+    if (ventana && hayBootstrap()) window.bootstrap.Modal.getOrCreateInstance(ventana).hide();
+    mostrarRitual(buscarCombinacion(enlace.dataset.irRitual));
+    seccion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 /* --------------------------------------------------------------------------
-   11. EL RITUAL: temporizador del paso 2 (setInterval)
+   11. RITUALES: temporizador de un paso (setInterval)
+   Devuelve una función que lo detiene (se usa al cambiar de ritual).
    -------------------------------------------------------------------------- */
-function iniciarTemporizador() {
+function iniciarTemporizador(config) {
   const reloj = $('#reloj');
-  if (!reloj) return;
+  if (!reloj) return null;
 
-  const FASES = [
-    { nombre: 'Masaje circular', segundos: 60 },
-    { nombre: 'Dejar actuar', segundos: 120 }
-  ];
-  const TOTAL = FASES.reduce((suma, fase) => suma + fase.segundos, 0); // 180 s
+  const FASES = config.fases;
+  const TOTAL = FASES.reduce((suma, fase) => suma + fase.segundos, 0);
 
   const tiempo = $('#relojTiempo');
   const nombreFase = $('#relojFase');
@@ -881,7 +1619,7 @@ function iniciarTemporizador() {
 
     if (terminado) {
       tiempo.textContent = '¡Listo!';
-      nombreFase.textContent = 'Enjuaga con agua';
+      nombreFase.textContent = config.final;
     } else {
       tiempo.textContent = formato(restante);
       nombreFase.textContent = intervalo || transcurrido > 0 ? FASES[indice].nombre : 'Listo para iniciar';
@@ -913,9 +1651,10 @@ function iniciarTemporizador() {
     if (transcurrido >= TOTAL) {
       terminado = true;
       detener();
-      mostrarAviso('¡Tiempo cumplido! Enjuaga con abundante agua.', 'fa-solid fa-droplet');
+      mostrarAviso(`¡Tiempo cumplido! ${config.final}.`, 'fa-solid fa-droplet');
     } else if (faseDespues !== faseAntes) {
-      mostrarAviso(`Ahora: ${FASES[faseDespues].nombre.toLowerCase()} (${FASES[faseDespues].segundos / 60} min)`, 'fa-regular fa-bell');
+      const fase = FASES[faseDespues];
+      mostrarAviso(`Ahora: ${fase.nombre.toLowerCase()} (${formato(fase.segundos)})`, 'fa-regular fa-bell');
     }
     pintar();
   };
@@ -944,6 +1683,7 @@ function iniciarTemporizador() {
   });
 
   pintar();
+  return detener;
 }
 
 /* --------------------------------------------------------------------------
@@ -964,9 +1704,17 @@ function iniciarFormulario() {
 
   // Opciones del select a partir del array de productos (map)
   PRODUCTOS
-    .map((producto) => crear('option', { texto: `${producto.nombre} (${producto.gramaje})`, atributos: { value: producto.id } }))
+    .map((producto) => crear('option', {
+      texto: producto.gramaje ? `${producto.nombre} (${producto.gramaje})` : producto.nombre,
+      atributos: { value: producto.id }
+    }))
     .forEach((opcion) => campos.producto.append(opcion));
-  campos.producto.append(crear('option', { texto: 'El ritual completo (3 productos)', atributos: { value: 'ritual' } }));
+  COMBINACIONES.forEach((combinacion) => {
+    campos.producto.append(crear('option', {
+      texto: `${combinacion.nombre} (${combinacion.pasos.length} productos)`,
+      atributos: { value: combinacion.id }
+    }));
+  });
 
   // Reglas de validación: cada una devuelve '' si es válido o el mensaje de error
   const reglas = {
@@ -1380,12 +2128,17 @@ async function cargarClima() {
 /* --------------------------------------------------------------------------
    16. GALERÍA DE IMÁGENES CON VISOR (clic, teclado y gestos táctiles)
    -------------------------------------------------------------------------- */
-// La primera imagen es la selva; las demás salen del arreglo PRODUCTOS (spread + map)
+// Las dos primeras imágenes son de la selva; las demás salen del arreglo PRODUCTOS (spread + map)
 const GALERIA = [
   {
     imagen: 'img/fondo.jpg',
     titulo: 'La selva del Putumayo',
     descripcion: 'Vegetación del piedemonte andino-amazónico de Mocoa, origen de nuestros ingredientes.'
+  },
+  {
+    imagen: 'img/bano-ancestral.jpg',
+    titulo: 'Baño ancestral',
+    descripcion: 'Un baño con plantas en las aguas de la selva: el saber de las abuelas que inspira cada producto.'
   },
   ...PRODUCTOS.map((producto) => ({
     imagen: producto.imagen,
@@ -1463,8 +2216,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iniciarListaInteres();
   iniciarCatalogo();
   iniciarGaleria();
-  iniciarPasosRitual();
-  iniciarTemporizador();
+  iniciarRituales();
   iniciarFormulario();
   cargarClima();        // asíncrona: no detiene el resto de la página
   actualizarAnio();
