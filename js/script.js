@@ -2542,12 +2542,12 @@ async function cargarClima() {
 /* --------------------------------------------------------------------------
    16. GALERÍA DE IMÁGENES CON VISOR (clic, teclado y gestos táctiles)
    -------------------------------------------------------------------------- */
-// Las dos primeras imágenes son de la selva; las demás salen del arreglo PRODUCTOS (spread + map)
+// Las dos primeras imágenes son la flor de la marca y el baño ancestral; las demás salen del arreglo PRODUCTOS (spread + map)
 const GALERIA = [
   {
     imagen: 'img/fondo.jpg',
-    titulo: 'La selva del Putumayo',
-    descripcion: 'Vegetación del piedemonte andino-amazónico de Mocoa, origen de nuestros ingredientes.'
+    titulo: 'Nuestra flor',
+    descripcion: 'La flor de la selva del Putumayo que representa a Divina Selva Jáshnan.'
   },
   {
     imagen: 'img/bano-ancestral.jpg',
