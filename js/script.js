@@ -48,7 +48,7 @@ const PRODUCTOS = [
     categoria: 'piel',
     gramaje: '30 g',
     momento: 'Solo en la noche',
-    precio: null,
+    precio: 40000,
     precioAnterior: null,
     destacado: true,
     resumen: 'Fórmula nutritiva y regeneradora con alta concentración antioxidante (antocianinas, vitamina E y omega 9) para revitalizar la piel durante la noche.',
@@ -207,15 +207,15 @@ const PRODUCTOS = [
   /* ---------- Jabones medicinales ---------- */
   {
     id: 'jabon',
-    nombre: 'Jabón Exfoliante de Açaí',
-    nombreCorto: 'Jabón exfoliante',
+    nombre: 'Jabón Medicinal de Açaí',
+    nombreCorto: 'Jabón de açaí',
     imagen: 'img/jabon-acai.jpeg',
     categoria: 'jabones',
     gramaje: '60 g',
     momento: 'Mañana y noche',
-    precio: null,
+    precio: 10000,
     precioAnterior: null,
-    resumen: 'Limpieza botánica suave que retira células muertas e impurezas, brindando nutrición e iluminación natural al rostro.',
+    resumen: 'Limpieza botánica suave que exfolia, retira células muertas e impurezas, brindando nutrición e iluminación natural al rostro.',
     beneficios: [
       { titulo: 'Exfoliación vegetal', texto: 'Elimina suavemente impurezas acumuladas.' },
       { titulo: 'Antioxidante', texto: 'Protege del estrés oxidativo diario.' },
@@ -487,7 +487,7 @@ const PRODUCTOS = [
     categoria: 'ambiente',
     gramaje: '90 g',
     momento: 'Durante el ritual',
-    precio: null,
+    precio: 7000,
     precioAnterior: null,
     resumen: 'Vela artesanal a base de ceras naturales y esencia de manzanilla, creada para armonizar el ambiente durante tu ritual.',
     beneficios: [
@@ -574,7 +574,7 @@ const COMBINACIONES = [
     lema: 'Bienestar facial en tres pasos',
     resumen: 'Tres pasos integrados para transformar el cuidado diario en un momento de conexión con la naturaleza del Putumayo.',
     especificaciones: [
-      { icono: 'fa-solid fa-box-open', titulo: 'Incluye', texto: 'Vela aromática, jabón exfoliante y ungüento mágico' },
+      { icono: 'fa-solid fa-box-open', titulo: 'Incluye', texto: 'Vela aromática, jabón medicinal de açaí y ungüento mágico' },
       { icono: 'fa-regular fa-clock', titulo: 'Duración', texto: '15 a 20 minutos' },
       { icono: 'fa-solid fa-calendar-days', titulo: 'Frecuencia', texto: 'Pasos 1 y 2 mañana y noche; paso 3 solo en la noche' },
       { icono: 'fa-solid fa-spa', titulo: 'Ideal para', texto: 'Piel del rostro apagada, cansada o que necesita nutrición' }
@@ -608,7 +608,7 @@ const COMBINACIONES = [
     ],
     temporizador: {
       paso: 2,
-      texto: 'El jabón exfoliante funciona mejor con los tiempos correctos: masajea el rostro en círculos durante 1 minuto y deja actuar 2 minutos antes de enjuagar. Presiona iniciar y el temporizador te avisa cuándo cambiar.',
+      texto: 'El jabón de açaí funciona mejor con los tiempos correctos: masajea el rostro en círculos durante 1 minuto y deja actuar 2 minutos antes de enjuagar. Presiona iniciar y el temporizador te avisa cuándo cambiar.',
       instrucciones: [
         'Lava tus manos y genera abundante espuma.',
         'Inicia el temporizador y masajea en círculos.',
@@ -1307,7 +1307,7 @@ function iniciarIngredientes() {
   if (!contenedor) return;
 
   // reduce transforma el array de productos en un objeto:
-  // { 'Aceite de açaí': ['Ungüento mágico', 'Jabón exfoliante'], ... }
+  // { 'Aceite de açaí': ['Ungüento mágico', 'Jabón de açaí'], ... }
   const mapa = PRODUCTOS.reduce((acumulado, producto) => {
     producto.ingredientes.forEach((ingrediente) => {
       if (!acumulado[ingrediente]) acumulado[ingrediente] = [];
