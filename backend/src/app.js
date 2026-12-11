@@ -48,7 +48,15 @@ export function crearApp() {
   app.use('/api', (peticion, respuesta) => respuesta.status(404).json({ error: 'Ruta no encontrada.' }));
 
   // Panel de administración
-  app.use('/admin', express.static(path.join(carpetaPanel, 'admin'), { index: 'index.html', maxAge: '1h' }));
+  // HTML, JS y CSS se revisan en cada visita (no-cache + ETag): así el navegador nunca
+  // mezcla un menú nuevo con un admin.js viejo después de publicar cambios
+  app.use('/admin', express.static(path.join(carpetaPanel, 'admin'), {
+    index: 'index.html',
+    maxAge: '1h',
+    setHeaders: (respuesta, ruta) => {
+      if (/\.(html|js|css)$/.test(ruta)) respuesta.setHeader('Cache-Control', 'no-cache');
+    }
+  }));
   app.get('/', (peticion, respuesta) => respuesta.redirect('/admin/'));
 
   // Manejo de errores: mensajes claros para el usuario, detalles solo en el registro del servidor
