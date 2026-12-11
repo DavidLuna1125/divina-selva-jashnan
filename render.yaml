@@ -24,4 +24,6 @@ services:
       - key: PRIMER_CONTRASENA
         sync: false        # mínimo 12 caracteres con letras y números; bórrala después de entrar
       - key: SITIO_ORIGEN
-        value: https://davidluna1125.github.io
+        value: https://divinaselva.com,https://www.divinaselva.com,https://davidluna1125.github.io
+      - key: SITIO_URL
+        value: https://divinaselva.com/
