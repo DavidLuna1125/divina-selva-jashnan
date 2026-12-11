@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { pool } from './db.js';
 import { migrar } from '../scripts/migrar.js';
 import { sembrar } from '../scripts/sembrar.js';
+import { aplicarAjustesIniciales } from './servicios/contenido.js';
 import { COSTO_BCRYPT, esquemaContrasena } from './rutas/autenticacion.js';
 
 // 1. Crea las tablas que falten
@@ -17,7 +18,14 @@ try {
   console.error('No se pudieron cargar los productos iniciales:', error.message);
 }
 
-// 3. Primer usuario: si no hay ninguno y existen PRIMER_CORREO y PRIMER_CONTRASENA,
+// 3. Ajustes de una sola vez (ingredientes de Nosotros, enlaces de Facebook e Instagram)
+try {
+  await aplicarAjustesIniciales();
+} catch (error) {
+  console.error('No se pudieron aplicar los ajustes iniciales:', error.message);
+}
+
+// 4. Primer usuario: si no hay ninguno y existen PRIMER_CORREO y PRIMER_CONTRASENA,
 //    se crea el desarrollador. Después de entrar, borra esas dos variables en Render.
 const { rows: [{ total }] } = await pool.query('SELECT COUNT(*) AS total FROM usuario');
 if (total === 0 && process.env.PRIMER_CORREO && process.env.PRIMER_CONTRASENA) {

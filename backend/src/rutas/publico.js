@@ -36,6 +36,19 @@ rutasPublicas.get('/imagenes/:id', async (peticion, respuesta) => {
   respuesta.send(rows[0].datos);
 });
 
+rutasPublicas.get('/contenido/imagenes/:id', async (peticion, respuesta) => {
+  const id = Number(peticion.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw noEncontrado('La imagen');
+  const { rows } = await consultar('SELECT datos, tipo_mime FROM imagen_contenido WHERE id_imagen = $1', [id]);
+  if (!rows[0]) throw noEncontrado('La imagen');
+  respuesta.set({
+    'Content-Type': rows[0].tipo_mime,
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cross-Origin-Resource-Policy': 'cross-origin'
+  });
+  respuesta.send(rows[0].datos);
+});
+
 const limitePedidos = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,

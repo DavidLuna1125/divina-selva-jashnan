@@ -570,7 +570,7 @@ VISTAS.producto = async (contenido, id) => {
       h('div', { class: 'row g-3' }, [
         campo('Ingredientes', h('textarea', { class: 'form-control', id: 'pIngredientes', rows: 3, list: 'listaIngredientes' }, [producto.ingredientes.join('\n')]),
           'Uno por línea. El primero se toma como ingrediente principal.'),
-        h('datalist', { id: 'listaIngredientes' }, ingredientes.map((nombre) => h('option', { value: nombre }))),
+        h('datalist', { id: 'listaIngredientes' }, ingredientes.map((ingrediente) => h('option', { value: ingrediente.nombre }))),
         campo('Advertencia', h('textarea', { class: 'form-control', id: 'pAdvertencia', rows: 2, maxlength: 1000 }, [producto.advertencia])),
         campo('Orden en el catálogo', h('input', { class: 'form-control', id: 'pOrden', type: 'number', min: 0, value: producto.orden }), 'Los números más bajos aparecen primero.', 'col-md-4')
       ])
@@ -1216,6 +1216,274 @@ VISTAS.gastos = async (contenido) => {
       h('div', { class: 'lado' }, [h('strong', { text: pesos(gasto.total) }), icono('fa-solid fa-pen text-suave')])
     ]))) : vacio('No hay gastos en estas fechas.', 'fa-solid fa-receipt')
   );
+};
+
+// --------------------------------------------------------------------------
+// Página web: textos que la administradora edita (encabezados, Quiénes somos,
+// preguntas frecuentes) e ingredientes
+// --------------------------------------------------------------------------
+const AYUDA_CURSIVA = 'Escribe entre *asteriscos* la palabra que va en cursiva y en otro color. Ej.: Biodiversidad pura del *Putumayo*';
+
+// Lista con botones de subir, bajar y quitar. dibujarItem(item) devuelve los campos de cada elemento.
+function listaOrdenable(items, { nuevo, dibujarItem, textoAgregar, minimo = 0 }) {
+  const contenedor = h('div');
+  const dibujar = () => {
+    const mover = (indice, paso) => { items.splice(indice + paso, 0, items.splice(indice, 1)[0]); dibujar(); };
+    contenedor.replaceChildren(...items.map((item, indice) => h('div', { class: 'item-editable' }, [
+      dibujarItem(item, indice),
+      h('div', { class: 'botones mt-2' }, [
+        h('button', { class: 'btn-mini', type: 'button', title: 'Subir', 'aria-label': 'Subir', disabled: indice === 0, onclick: () => mover(indice, -1) }, [icono('fa-solid fa-arrow-up')]),
+        h('button', { class: 'btn-mini', type: 'button', title: 'Bajar', 'aria-label': 'Bajar', disabled: indice === items.length - 1, onclick: () => mover(indice, 1) }, [icono('fa-solid fa-arrow-down')]),
+        h('button', { class: 'btn-mini', type: 'button', title: 'Quitar', 'aria-label': 'Quitar', disabled: items.length <= minimo, onclick: () => { items.splice(indice, 1); dibujar(); } }, [icono('fa-solid fa-trash-can')])
+      ])
+    ])), h('button', { class: 'btn btn-contorno-morado btn-sm', type: 'button', onclick: () => { items.push(nuevo()); dibujar(); } }, [icono('fa-solid fa-plus me-1'), textoAgregar]));
+  };
+  dibujar();
+  return contenedor;
+}
+
+// Campo de texto enlazado a una propiedad de un objeto
+function entrada(objeto, propiedad, { multilinea = false, filas = 2, ...extra } = {}) {
+  const alEscribir = (evento) => { objeto[propiedad] = evento.target.value; };
+  return multilinea
+    ? h('textarea', { class: 'form-control', rows: filas, oninput: alEscribir, ...extra }, [objeto[propiedad] || ''])
+    : h('input', { class: 'form-control', value: objeto[propiedad] || '', oninput: alEscribir, ...extra });
+}
+
+// Etiqueta pequeña, título y subtítulo de una cabecera o sección
+function camposEncabezado(datos, prefijo, { conSubtitulo = true } = {}) {
+  return h('div', { class: 'row g-3' }, [
+    campo('Texto pequeño de arriba', entrada(datos, 'etiqueta', { id: `${prefijo}Etiqueta`, maxlength: 80 }), '', 'col-md-5'),
+    campo('Título *', entrada(datos, 'titulo', { id: `${prefijo}Titulo`, maxlength: 150 }), AYUDA_CURSIVA, 'col-md-7'),
+    conSubtitulo ? campo('Subtítulo', entrada(datos, 'subtitulo', { id: `${prefijo}Subtitulo`, maxlength: 400, multilinea: true })) : null
+  ]);
+}
+
+// Botones de guardar y de volver a los textos originales de la página
+function barraContenido(clave, leer, { despues = enrutar } = {}) {
+  const guardar = h('button', { class: 'btn btn-morado', type: 'button', onclick: (evento) => conBoton(evento.currentTarget, async () => {
+    await api(`/admin/contenido/${clave}`, { metodo: 'PUT', datos: leer() });
+    aviso('Cambios guardados. La página los muestra en menos de un minuto.');
+  }) }, [icono('fa-solid fa-floppy-disk me-2'), 'Guardar']);
+  const restaurar = h('button', { class: 'btn btn-contorno-morado ms-auto', type: 'button', onclick: async () => {
+    if (!(await confirmar('¿Volver a los textos originales de la página? Se perderán los cambios que hiciste en esta sección.', 'Sí, restaurar'))) return;
+    try {
+      await api(`/admin/contenido/${clave}`, { metodo: 'DELETE' });
+      aviso('Se restauraron los textos originales');
+      despues();
+    } catch (error) { aviso(error.message, true); }
+  } }, [icono('fa-solid fa-rotate-left me-2'), 'Restaurar originales']);
+  return h('div', { class: 'barra-guardar' }, [guardar, restaurar]);
+}
+
+VISTAS.encabezados = async (contenido) => {
+  const { contenido: datos } = await api('/admin/contenido');
+  const encabezados = datos.encabezados;
+  const PAGINAS = [
+    ['inicio', 'Inicio', 'La portada grande de la página principal.'],
+    ['nosotros', 'Nosotros', ''],
+    ['catalogo', 'Catálogo', ''],
+    ['contacto', 'Contacto', '']
+  ];
+  contenido.replaceChildren(
+    encabezado('Encabezados', [], 'El título grande y el texto que aparecen arriba de cada página.'),
+    ...PAGINAS.map(([clave, nombre, nota]) => h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-1', text: nombre }),
+      nota ? h('p', { class: 'text-suave small', text: nota }) : null,
+      camposEncabezado(encabezados[clave], `e${clave}`)
+    ])),
+    barraContenido('encabezados', () => encabezados)
+  );
+};
+
+VISTAS.quienes = async (contenido) => {
+  const { contenido: datos, sitioUrl } = await api('/admin/contenido');
+  const quienes = datos.quienesSomos;
+  const verFoto = (ruta) => (ruta.startsWith('/api/') ? ruta : sitioUrl + ruta);
+
+  const subirFoto = async (foto, evento) => {
+    const archivo = evento.target.files[0];
+    if (!archivo) return;
+    try {
+      const formulario = new FormData();
+      formulario.append('imagen', await prepararFoto(archivo), 'foto.jpg');
+      const nueva = await api('/admin/contenido/imagenes', { metodo: 'POST', archivo: formulario });
+      foto.imagen = nueva.imagen;
+      evento.target.closest('.item-editable').querySelector('img').src = verFoto(nueva.imagen);
+      aviso('Foto cargada. Recuerda guardar.');
+    } catch (error) { aviso(error.message, true); }
+  };
+
+  const fotos = listaOrdenable(quienes.fotos, {
+    minimo: 1,
+    textoAgregar: 'Agregar foto',
+    nuevo: () => ({ imagen: 'img/logo.png', titulo: '', texto: '', alt: '' }),
+    dibujarItem: (foto, indice) => {
+      const idArchivo = `fotoQuienes${indice}`;
+      return h('div', { class: 'row g-2 align-items-start' }, [
+        h('div', { class: 'col-4 col-md-3' }, [
+          h('div', { class: 'foto' }, [h('img', { src: verFoto(foto.imagen), alt: `Foto ${indice + 1}` })]),
+          h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', class: 'd-none', id: idArchivo, onchange: (evento) => subirFoto(foto, evento) }),
+          h('label', { class: 'btn btn-contorno-morado btn-sm w-100 mt-2', for: idArchivo }, [icono('fa-solid fa-camera me-1'), 'Cambiar'])
+        ]),
+        h('div', { class: 'col-8 col-md-9' }, [
+          h('input', { class: 'form-control mb-2', placeholder: 'Título de la foto (ej.: El açaí)', 'aria-label': 'Título de la foto', maxlength: 80, value: foto.titulo, oninput: (evento) => { foto.titulo = evento.target.value; } }),
+          h('textarea', { class: 'form-control mb-2', rows: 2, placeholder: 'Descripción que sale sobre la foto', 'aria-label': 'Descripción de la foto', maxlength: 200, oninput: (evento) => { foto.texto = evento.target.value; } }, [foto.texto]),
+          h('input', { class: 'form-control form-control-sm', placeholder: 'Qué se ve en la foto (para personas con discapacidad visual)', 'aria-label': 'Texto alternativo', maxlength: 200, value: foto.alt, oninput: (evento) => { foto.alt = evento.target.value; } })
+        ])
+      ]);
+    }
+  });
+
+  const valores = listaOrdenable(quienes.valores, {
+    textoAgregar: 'Agregar valor',
+    nuevo: () => ({ titulo: '', texto: '' }),
+    dibujarItem: (valor) => h('div', { class: 'row g-2' }, [
+      h('div', { class: 'col-md-4' }, [h('input', { class: 'form-control', placeholder: 'Ej.: Sin químicos', 'aria-label': 'Valor', maxlength: 40, value: valor.titulo, oninput: (evento) => { valor.titulo = evento.target.value; } })]),
+      h('div', { class: 'col-md-8' }, [h('input', { class: 'form-control', placeholder: 'Ej.: Uso botánico puro.', 'aria-label': 'Explicación', maxlength: 80, value: valor.texto, oninput: (evento) => { valor.texto = evento.target.value; } })])
+    ])
+  });
+
+  contenido.replaceChildren(
+    encabezado('Quiénes somos', [], 'El bloque con texto y fotos de la página Nosotros.'),
+    h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-3', text: 'Texto' }),
+      camposEncabezado(quienes, 'q', { conSubtitulo: false }),
+      h('div', { class: 'mt-3' }, [campo('Descripción *', entrada(quienes, 'descripcion', { id: 'qDescripcion', multilinea: true, filas: 6, maxlength: 3000 }),
+        'Escribe entre **dos asteriscos** lo que va en negrita. Deja una línea en blanco para empezar otro párrafo.')])
+    ]),
+    h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-1', text: 'Valores' }),
+      h('p', { class: 'text-suave small', text: 'Los puntos con el chulo debajo del texto.' }),
+      valores
+    ]),
+    h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-1', text: 'Fotos del carrusel' }),
+      h('p', { class: 'text-suave small', text: 'Pasan solas cada 5 segundos. Usa fotos horizontales para que se vean completas.' }),
+      fotos
+    ]),
+    barraContenido('quienesSomos', () => ({
+      ...quienes,
+      valores: quienes.valores.filter((valor) => valor.titulo.trim()),
+      fotos: quienes.fotos.map((foto) => ({ ...foto, alt: foto.alt || foto.titulo }))
+    }))
+  );
+};
+
+VISTAS.preguntas = async (contenido) => {
+  const { contenido: datos } = await api('/admin/contenido');
+  const preguntas = datos.preguntas;
+  contenido.replaceChildren(
+    encabezado('Preguntas frecuentes', [], 'La sección "Lo que más nos preguntan" de la página Contacto.'),
+    h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-3', text: 'Título de la sección' }),
+      camposEncabezado(preguntas, 'f', { conSubtitulo: false })
+    ]),
+    h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-1', text: 'Preguntas' }),
+      h('p', { class: 'text-suave small', text: 'La primera aparece abierta. Usa las flechas para cambiar el orden.' }),
+      listaOrdenable(preguntas.lista, {
+        minimo: 1,
+        textoAgregar: 'Agregar pregunta',
+        nuevo: () => ({ pregunta: '', respuesta: '' }),
+        dibujarItem: (item) => h('div', {}, [
+          h('input', { class: 'form-control mb-2 fw-semibold', placeholder: 'Pregunta (ej.: ¿Hacen envíos?)', 'aria-label': 'Pregunta', maxlength: 200, value: item.pregunta, oninput: (evento) => { item.pregunta = evento.target.value; } }),
+          h('textarea', { class: 'form-control', rows: 3, placeholder: 'Respuesta', 'aria-label': 'Respuesta', maxlength: 2000, oninput: (evento) => { item.respuesta = evento.target.value; } }, [item.respuesta])
+        ])
+      })
+    ]),
+    barraContenido('preguntas', () => preguntas)
+  );
+};
+
+VISTAS.ingredientes = async (contenido) => {
+  const [ingredientes, productos, { contenido: datos }] = await Promise.all([
+    api('/admin/ingredientes'), api('/admin/productos'), api('/admin/contenido')
+  ]);
+  const seccion = datos.seccionIngredientes;
+  let filtro = '';
+
+  const formulario = (ingrediente = { nombre: '', descripcion: '', enNosotros: true, orden: 0, productos: [] }) => {
+    const marcados = new Set(ingrediente.productos.map((producto) => producto.id));
+    const cuerpo = h('form', { novalidate: true }, [
+      h('div', { class: 'mb-3' }, [h('label', { class: 'form-label', for: 'iNombre', text: 'Nombre *' }), h('input', { class: 'form-control', id: 'iNombre', value: ingrediente.nombre, maxlength: 100 })]),
+      h('div', { class: 'mb-3' }, [
+        h('label', { class: 'form-label', for: 'iDescripcion', text: 'Descripción corta' }),
+        h('textarea', { class: 'form-control', id: 'iDescripcion', rows: 2, maxlength: 300 }, [ingrediente.descripcion]),
+        h('div', { class: 'form-text', text: 'Opcional. Sale en la tarjeta del ingrediente en Nosotros.' })
+      ]),
+      h('div', { class: 'row g-3 mb-3 align-items-end' }, [
+        h('div', { class: 'col-7' }, [casilla('iNosotros', 'Mostrar en Nosotros', ingrediente.enNosotros)]),
+        h('div', { class: 'col-5' }, [h('label', { class: 'form-label', for: 'iOrden', text: 'Orden' }), h('input', { class: 'form-control', id: 'iOrden', type: 'number', min: 0, value: ingrediente.orden })])
+      ]),
+      h('p', { class: 'form-label mb-1', text: 'Productos que lo llevan' }),
+      h('div', { class: 'border rounded p-2 mb-3', style: 'max-height:220px;overflow:auto' }, productos.map((producto) => h('div', { class: 'form-check' }, [
+        h('input', { class: 'form-check-input', type: 'checkbox', id: `iProd${producto.idInterno}`, value: producto.idInterno, checked: marcados.has(producto.idInterno) }),
+        h('label', { class: 'form-check-label', for: `iProd${producto.idInterno}`, text: producto.nombre })
+      ]))),
+      h('button', { class: 'btn btn-morado w-100', type: 'submit', text: 'Guardar' })
+    ]);
+    cuerpo.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      conBoton(evento.submitter, async () => {
+        const datosIngrediente = {
+          nombre: $('#iNombre').value,
+          descripcion: $('#iDescripcion').value,
+          enNosotros: $('#iNosotros').checked,
+          orden: Number($('#iOrden').value) || 0,
+          productos: $$('input[id^="iProd"]:checked', cuerpo).map((casillaProducto) => Number(casillaProducto.value))
+        };
+        await api(ingrediente.id ? `/admin/ingredientes/${ingrediente.id}` : '/admin/ingredientes', { metodo: ingrediente.id ? 'PUT' : 'POST', datos: datosIngrediente });
+        ventana().hide();
+        aviso('Ingrediente guardado');
+        enrutar();
+      });
+    });
+    abrirVentana(ingrediente.id ? 'Editar ingrediente' : 'Nuevo ingrediente', cuerpo);
+  };
+
+  const lista = h('div');
+  const dibujar = () => {
+    const texto = filtro.toLowerCase();
+    const visibles = ingredientes.filter((ingrediente) => ingrediente.nombre.toLowerCase().includes(texto));
+    lista.replaceChildren(...(visibles.length ? visibles.map((ingrediente) => h('div', { class: 'fila' }, [
+      h('div', { class: 'info' }, [
+        h('h3', { text: ingrediente.nombre }),
+        h('p', { text: ingrediente.productos.length ? `En ${ingrediente.productos.length} producto(s): ${ingrediente.productos.map((producto) => producto.nombreCorto).join(', ')}` : 'Ningún producto lo lleva todavía' })
+      ]),
+      h('div', { class: 'lado' }, [
+        ingrediente.enNosotros ? h('span', { class: 'etiqueta', text: 'En Nosotros' }) : null,
+        h('button', { class: 'btn-mini', type: 'button', 'aria-label': `Editar ${ingrediente.nombre}`, onclick: () => formulario(ingrediente) }, [icono('fa-solid fa-pen')]),
+        h('button', { class: 'btn-mini', type: 'button', 'aria-label': `Borrar ${ingrediente.nombre}`, onclick: async () => {
+          const sobreProductos = ingrediente.productos.length ? ` También se quitará de ${ingrediente.productos.length} producto(s).` : '';
+          if (!(await confirmar(`¿Borrar el ingrediente "${ingrediente.nombre}"?${sobreProductos}`, 'Sí, borrar'))) return;
+          try {
+            await api(`/admin/ingredientes/${ingrediente.id}`, { metodo: 'DELETE' });
+            aviso('Ingrediente borrado');
+            enrutar();
+          } catch (error) { aviso(error.message, true); }
+        } }, [icono('fa-solid fa-trash-can')])
+      ])
+    ])) : [vacio('No hay ingredientes con ese nombre.')]));
+  };
+
+  contenido.replaceChildren(
+    encabezado('Ingredientes', [h('button', { class: 'btn btn-morado', type: 'button', onclick: () => formulario() }, [icono('fa-solid fa-plus me-2'), 'Nuevo ingrediente'])],
+      'Los que marques con "En Nosotros" salen en la sección "Nuestros ingredientes".'),
+    h('div', { class: 'tarjeta' }, [
+      h('h2', { class: 'mb-3', text: 'Encabezado de "Nuestros ingredientes"' }),
+      camposEncabezado(seccion, 's'),
+      h('div', { class: 'd-flex flex-wrap gap-2 mt-3' }, [
+        h('button', { class: 'btn btn-morado btn-sm', type: 'button', onclick: (evento) => conBoton(evento.currentTarget, async () => {
+          await api('/admin/contenido/seccionIngredientes', { metodo: 'PUT', datos: seccion });
+          aviso('Encabezado guardado');
+        }) }, [icono('fa-solid fa-floppy-disk me-2'), 'Guardar encabezado'])
+      ])
+    ]),
+    h('input', { class: 'form-control mb-3', type: 'search', placeholder: 'Buscar ingrediente...', 'aria-label': 'Buscar ingrediente', oninput: (evento) => { filtro = evento.target.value; dibujar(); } }),
+    lista
+  );
+  dibujar();
 };
 
 // --------------------------------------------------------------------------

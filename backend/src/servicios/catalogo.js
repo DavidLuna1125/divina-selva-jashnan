@@ -2,6 +2,7 @@
 import { consultar, transaccion } from '../db.js';
 import { ErrorHttp, noEncontrado } from '../errores.js';
 import { crearSlug } from '../validar.js';
+import { contenidoPublico, ingredientesPublicos } from './contenido.js';
 
 export const urlImagen = (base, idImagen) => `${base}/api/imagenes/${idImagen}`;
 
@@ -126,11 +127,13 @@ export async function leerNegocio() {
 
 // Todo lo que necesita el sitio público en una sola respuesta
 export async function catalogoPublico(base) {
-  const [productos, categorias, combinaciones, negocio] = await Promise.all([
+  const [productos, categorias, combinaciones, negocio, contenido, ingredientes] = await Promise.all([
     listarProductos(base),
     listarCategorias(),
     listarCombinaciones(),
-    leerNegocio()
+    leerNegocio(),
+    contenidoPublico(base),
+    ingredientesPublicos()
   ]);
   const limpiar = ({ idInterno, visible, orden, stock, registroInvima, fechaActualizacion, imagenes, ...resto }) => ({
     ...resto,
@@ -144,6 +147,8 @@ export async function catalogoPublico(base) {
       pasos: pasos.map(({ idProducto, ...paso }) => paso)
     })),
     negocio,
+    contenido,
+    ingredientes,
     generado: new Date().toISOString()
   };
 }

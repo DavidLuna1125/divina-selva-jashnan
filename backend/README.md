@@ -90,12 +90,14 @@ backend/
 │   ├── app.js / servidor.js
 │   ├── middleware/sesion.js
 │   ├── rutas/              publico, autenticacion, admin, desarrollador
-│   └── servicios/          catalogo, pedidos, finanzas
+│   └── servicios/          catalogo, contenido, pedidos, finanzas
 └── tests/api.test.js
 ```
 
 ## Modelo de datos
 
-`usuario`, `categoria`, `producto` (+ `producto_beneficio`, `producto_uso`, `ingrediente`, `producto_ingrediente`, `imagen_producto`), `combinacion` + `combinacion_paso` (rituales), `pedido` + `detalle_pedido` (pedidos de la web y ventas por fuera, con `origen`), `gasto`, `info_negocio` y `bitacora`.
+`usuario`, `categoria`, `producto` (+ `producto_beneficio`, `producto_uso`, `ingrediente`, `producto_ingrediente`, `imagen_producto`), `combinacion` + `combinacion_paso` (rituales), `pedido` + `detalle_pedido` (pedidos de la web y ventas por fuera, con `origen`), `gasto`, `info_negocio`, `contenido_sitio` + `imagen_contenido` (textos y fotos editables de la página: encabezados, Quiénes somos, preguntas frecuentes) y `bitacora`.
+
+Los cambios de tablas se aplican solos al encender el servidor (`db/esquema.sql` usa `CREATE TABLE IF NOT EXISTS` y `ADD COLUMN IF NOT EXISTS`). Los ajustes de una sola vez (ingredientes de Nosotros, enlaces de redes) los hace `aplicarAjustesIniciales()` en `src/servicios/contenido.js`.
 
 Estados de un pedido: PENDIENTE → CONFIRMADO → ENVIADO → ENTREGADO (o CANCELADO). Las existencias se descuentan al confirmar y vuelven si se cancela.
