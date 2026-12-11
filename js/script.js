@@ -1714,12 +1714,12 @@ function iniciarDelegacion() {
 }
 
 /* --------------------------------------------------------------------------
-   9. NOSOTROS: ingredientes agrupados con reduce
+   9. NOSOTROS: ingredientes
+   --------------------------------------------------------------------------
+   Si el servidor responde, se muestran los ingredientes que la administradora
+   marcó en el panel. Si no, se arman con reduce a partir de PRODUCTOS.
    -------------------------------------------------------------------------- */
-function iniciarIngredientes() {
-  const contenedor = $('#ingredientes');
-  if (!contenedor) return;
-
+function ingredientesDesdeProductos() {
   // reduce transforma el array de productos en un objeto:
   // { 'Aceite de açaí': ['Ungüento mágico', 'Jabón de açaí'], ... }
   const mapa = PRODUCTOS.reduce((acumulado, producto) => {
@@ -1732,19 +1732,159 @@ function iniciarIngredientes() {
 
   // Se omiten los nombres genéricos y se muestran los 8 ingredientes más usados
   const GENERICOS = ['Aceites vegetales', 'Mantecas vegetales', 'Aceites esenciales', 'Plantas medicinales'];
-  Object.entries(mapa)
+  return Object.entries(mapa)
     .filter(([ingrediente]) => !GENERICOS.includes(ingrediente))
     .sort((a, b) => b[1].length - a[1].length) // primero los más usados
     .slice(0, 8)
-    .forEach(([ingrediente, productos], indice) => {
-      const tarjeta = crear('div', { clase: 'tarjeta h-100 py-4' }, [
-        crear('span', { clase: indice % 2 === 0 ? 'icono-grande mb-3' : 'icono-grande verde mb-3' }, [icono('fa-solid fa-leaf')]),
-        crear('h3', { clase: 'h5', texto: ingrediente }),
-        crear('p', { clase: 'small mb-0', texto: `Presente en: ${unirLista(productos)}` })
-      ]);
-      const columna = crear('div', { clase: 'col-6 col-md-4 col-lg-3 revelar' }, [tarjeta]);
-      contenedor.append(columna);
-    });
+    .map(([nombre, productos]) => ({ nombre, descripcion: '', productos }));
+}
+
+function iniciarIngredientes(lista = ingredientesSitio || ingredientesDesdeProductos(), yaVisibles = false) {
+  const contenedor = $('#ingredientes');
+  if (!contenedor) return;
+  contenedor.replaceChildren();
+  contenedor.closest('section')?.classList.toggle('d-none', lista.length === 0);
+
+  lista.forEach(({ nombre, descripcion, productos }, indice) => {
+    const tarjeta = crear('div', { clase: 'tarjeta h-100 py-4' }, [
+      crear('span', { clase: indice % 2 === 0 ? 'icono-grande mb-3' : 'icono-grande verde mb-3' }, [icono('fa-solid fa-leaf')]),
+      crear('h3', { clase: 'h5', texto: nombre })
+    ]);
+    if (descripcion) tarjeta.append(crear('p', { clase: productos.length ? 'small mb-2' : 'small mb-0', texto: descripcion }));
+    if (productos.length) tarjeta.append(crear('p', { clase: 'small mb-0', texto: `Presente en: ${unirLista(productos)}` }));
+    const columna = crear('div', { clase: yaVisibles ? 'col-6 col-md-4 col-lg-3 revelar visible' : 'col-6 col-md-4 col-lg-3 revelar' }, [tarjeta]);
+    contenedor.append(columna);
+  });
+}
+
+/* --------------------------------------------------------------------------
+   9b. TEXTOS EDITABLES DESDE EL PANEL
+   --------------------------------------------------------------------------
+   Encabezados de cada página, "Quiénes somos", "Lo que más nos preguntan" y
+   enlaces de redes. El HTML trae los textos originales: si el servidor no
+   responde, eso es lo que se ve.
+   -------------------------------------------------------------------------- */
+// "Biodiversidad pura del *Putumayo*" -> texto con <em>Putumayo</em>
+function nodosMarcados(texto, simbolo, etiqueta) {
+  const partes = String(texto).split(simbolo);
+  if (partes.length % 2 === 0) return [document.createTextNode(String(texto))];
+  return partes.map((parte, indice) => (indice % 2 === 1 ? crear(etiqueta, { texto: parte }) : document.createTextNode(parte)));
+}
+
+// Cambia el texto de un elemento sin borrar el ícono que tenga al principio
+function ponerTexto(elemento, texto) {
+  if (!elemento || typeof texto !== 'string') return;
+  const iconoInicial = elemento.firstElementChild?.tagName === 'I' ? elemento.firstElementChild : null;
+  elemento.replaceChildren(...(iconoInicial ? [iconoInicial, document.createTextNode(` ${texto}`)] : [document.createTextNode(texto)]));
+  elemento.classList.toggle('d-none', texto.trim() === '');
+}
+
+function aplicarEncabezado(contenedor, datos) {
+  if (!contenedor || !datos) return;
+  ponerTexto($('.eyebrow', contenedor), datos.etiqueta);
+  const titulo = $('h1, h2', contenedor);
+  if (titulo && datos.titulo) titulo.replaceChildren(...nodosMarcados(datos.titulo, '*', 'em'));
+  const subtitulo = $('p.lead, p.intro-seccion', contenedor) || $('.container > p', contenedor);
+  if (subtitulo && typeof datos.subtitulo === 'string') {
+    subtitulo.textContent = datos.subtitulo;
+    subtitulo.classList.toggle('d-none', datos.subtitulo.trim() === '');
+  }
+}
+
+function aplicarQuienesSomos(datos) {
+  const tarjeta = $('[data-seccion="quienesSomos"]');
+  if (!tarjeta || !datos) return;
+  aplicarEncabezado(tarjeta, datos);
+
+  // Descripción: un párrafo por cada bloque separado por una línea en blanco
+  $$(':scope > p', tarjeta).forEach((parrafo) => parrafo.remove());
+  const valores = $('.valores', tarjeta);
+  String(datos.descripcion || '').split(/\n\s*\n/).map((bloque) => bloque.trim()).filter(Boolean).forEach((bloque) => {
+    valores.before(crear('p', {}, nodosMarcados(bloque, '**', 'strong')));
+  });
+
+  valores.replaceChildren(...(datos.valores || []).map(({ titulo, texto }) => crear('div', { clase: 'valor' }, [
+    icono('fa-solid fa-circle-check'),
+    crear('div', {}, [crear('strong', { texto: titulo }), document.createTextNode(texto || '')])
+  ])));
+  valores.classList.toggle('d-none', !datos.valores?.length);
+
+  // Carrusel de fotos
+  const carrusel = $('#carruselNosotros');
+  const fotos = (datos.fotos || []).filter((foto) => /^(img\/|https:\/\/|http:\/\/localhost)/.test(foto.imagen));
+  if (!carrusel || fotos.length === 0) return;
+  window.bootstrap?.Carousel.getInstance(carrusel)?.dispose();
+  $('.carousel-indicators', carrusel).replaceChildren(...fotos.map((foto, indice) => crear('button', {
+    clase: indice === 0 ? 'active' : '',
+    atributos: { type: 'button', 'data-bs-target': '#carruselNosotros', 'data-bs-slide-to': String(indice), 'aria-label': `Imagen ${indice + 1}`, ...(indice === 0 ? { 'aria-current': 'true' } : {}) }
+  })));
+  $('.carousel-inner', carrusel).replaceChildren(...fotos.map((foto, indice) => {
+    const leyenda = crear('div', { clase: 'carousel-caption' });
+    if (foto.titulo) leyenda.append(crear('h3', { texto: foto.titulo }));
+    if (foto.texto) leyenda.append(crear('p', { texto: foto.texto }));
+    return crear('div', { clase: indice === 0 ? 'carousel-item active' : 'carousel-item' }, [
+      crear('img', { atributos: { src: foto.imagen, alt: foto.alt || foto.titulo || 'Divina Selva Jáshnan', loading: 'lazy' } }),
+      foto.titulo || foto.texto ? leyenda : null
+    ].filter(Boolean));
+  }));
+  const variasFotos = fotos.length > 1;
+  $$('.carousel-indicators, .carousel-control-prev, .carousel-control-next', carrusel).forEach((elemento) => elemento.classList.toggle('d-none', !variasFotos));
+  if (window.bootstrap && variasFotos) window.bootstrap.Carousel.getOrCreateInstance(carrusel);
+}
+
+function aplicarPreguntas(datos) {
+  const acordeon = $('#faqAcordeon');
+  if (!acordeon || !datos?.lista?.length) return;
+  aplicarEncabezado($('[data-seccion="preguntas"]'), datos);
+  acordeon.replaceChildren(...datos.lista.map(({ pregunta, respuesta }, indice) => {
+    const id = `faq${indice + 1}`;
+    const abierta = indice === 0;
+    return crear('div', { clase: 'accordion-item' }, [
+      crear('h3', { clase: 'accordion-header' }, [
+        crear('button', {
+          clase: abierta ? 'accordion-button' : 'accordion-button collapsed',
+          texto: pregunta,
+          atributos: { type: 'button', 'data-bs-toggle': 'collapse', 'data-bs-target': `#${id}`, 'aria-expanded': String(abierta), 'aria-controls': id }
+        })
+      ]),
+      crear('div', { clase: abierta ? 'accordion-collapse collapse show' : 'accordion-collapse collapse', atributos: { id, 'data-bs-parent': '#faqAcordeon' } }, [
+        crear('div', { clase: 'accordion-body', texto: respuesta })
+      ])
+    ]);
+  }));
+}
+
+// Facebook e Instagram: el enlace del panel reemplaza al del HTML; si se borró, se oculta
+function aplicarRedes(negocio) {
+  if (!negocio) return;
+  $$('[data-red]').forEach((enlace) => {
+    const valor = negocio[enlace.dataset.red];
+    if (valor === undefined) return;
+    const valido = /^https:\/\//.test(valor);
+    if (valido) enlace.href = valor;
+    enlace.closest('li')?.classList.toggle('d-none', !valido);
+  });
+}
+
+let ingredientesSitio = null; // lista que llega del panel (null = se arma desde PRODUCTOS)
+let contenidoAplicado = '';
+
+function aplicarContenido(datos, yaVisibles = false) {
+  if (!datos) return;
+  aplicarRedes(datos.negocio);
+  if (Array.isArray(datos.ingredientes)) ingredientesSitio = datos.ingredientes;
+  const contenido = datos.contenido;
+  const firma = JSON.stringify(contenido) + JSON.stringify(datos.ingredientes);
+  if (!contenido || firma === contenidoAplicado) return;
+  contenidoAplicado = firma;
+
+  Object.entries(contenido.encabezados || {}).forEach(([pagina, encabezado]) => {
+    aplicarEncabezado($(`[data-encabezado="${pagina}"]`), encabezado);
+  });
+  aplicarEncabezado($('[data-seccion="seccionIngredientes"]'), contenido.seccionIngredientes);
+  aplicarQuienesSomos(contenido.quienesSomos);
+  aplicarPreguntas(contenido.preguntas);
+  if (ingredientesSitio) iniciarIngredientes(ingredientesSitio, yaVisibles);
 }
 
 /* --------------------------------------------------------------------------
@@ -2636,6 +2776,7 @@ async function actualizarDesdeApi() {
   }
   despertado = true;
   almacen.guardar(CLAVE_CATALOGO, datos);
+  aplicarContenido(datos, true); // textos del panel (encabezados, Quiénes somos, preguntas...)
   const firma = JSON.stringify(datos.productos) + JSON.stringify(datos.combinaciones) + JSON.stringify(datos.categorias);
   if (firma === catalogoAplicado) return;
   aplicarCatalogo(datos);
@@ -2668,6 +2809,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iniciarTema();
   iniciarNavegacion();
   iniciarDestacados();
+  if (API_URL) aplicarContenido(almacen.leer(CLAVE_CATALOGO, null)); // textos de la visita anterior
   iniciarIngredientes();
   iniciarDelegacion();
   iniciarListaInteres();

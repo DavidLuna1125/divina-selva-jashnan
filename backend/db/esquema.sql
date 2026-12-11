@@ -164,6 +164,30 @@ CREATE TABLE IF NOT EXISTS info_negocio (
   fecha_modificacion TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Textos e imágenes de la página que edita la administradora (encabezados,
+-- "Quiénes somos", preguntas frecuentes...). Cada clave guarda un JSON; si una
+-- clave no existe, la página usa sus textos originales.
+CREATE TABLE IF NOT EXISTS contenido_sitio (
+  clave              VARCHAR(50) PRIMARY KEY,
+  valor              JSONB NOT NULL,
+  id_usuario         INTEGER REFERENCES usuario (id_usuario) ON DELETE SET NULL,
+  fecha_modificacion TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Fotos de esas secciones (las de los productos van en imagen_producto)
+CREATE TABLE IF NOT EXISTS imagen_contenido (
+  id_imagen   SERIAL PRIMARY KEY,
+  datos       BYTEA NOT NULL,
+  tipo_mime   VARCHAR(30) NOT NULL,
+  fecha_carga TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Ingredientes: descripción y cuáles se muestran en "Nuestros ingredientes" (Nosotros).
+-- ADD COLUMN IF NOT EXISTS: se agregan solas a la base que ya está en uso.
+ALTER TABLE ingrediente ADD COLUMN IF NOT EXISTS descripcion VARCHAR(300) NOT NULL DEFAULT '';
+ALTER TABLE ingrediente ADD COLUMN IF NOT EXISTS en_nosotros BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE ingrediente ADD COLUMN IF NOT EXISTS orden INTEGER NOT NULL DEFAULT 0;
+
 CREATE TABLE IF NOT EXISTS bitacora (
   id_bitacora SERIAL PRIMARY KEY,
   id_usuario  INTEGER REFERENCES usuario (id_usuario) ON DELETE SET NULL,

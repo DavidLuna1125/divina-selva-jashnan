@@ -11,6 +11,7 @@ const bcrypt = (await import('bcryptjs')).default;
 const { pool } = await import('../src/db.js');
 const { crearApp } = await import('../src/app.js');
 const { sembrar } = await import('../scripts/sembrar.js');
+const { aplicarAjustesIniciales } = await import('../src/servicios/contenido.js');
 
 const app = crearApp();
 const ADMIN = { correo: 'admin@prueba.co', contrasena: 'Admin12345678' };
@@ -26,6 +27,8 @@ async function ingresar(cuenta) {
 before(async () => {
   await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
   await sembrar();
+  await aplicarAjustesIniciales();
+  await aplicarAjustesIniciales(); // la segunda vez no cambia nada
   for (const [cuenta, rol] of [[ADMIN, 'ADMIN'], [DEV, 'DESARROLLADOR']]) {
     await pool.query('INSERT INTO usuario (nombre_completo, correo, contrasena_hash, rol) VALUES ($1,$1,$2,$3)',
       [cuenta.correo, await bcrypt.hash(cuenta.contrasena, 4), rol]);
@@ -266,4 +269,78 @@ test('los informes de semana y año responden', async () => {
     assert.ok(respuesta.body.serie.length >= 1);
   }
   assert.equal((await admin.get('/api/admin/informes?periodo=siglo')).status, 400);
+});
+
+test('la página recibe textos, ingredientes y redes con los valores originales', async () => {
+  const { body } = await request(app).get('/api/catalogo');
+  assert.equal(body.contenido.encabezados.nosotros.titulo, 'Biodiversidad pura del *Putumayo*');
+  assert.equal(body.contenido.preguntas.lista.length, 3);
+  assert.equal(body.contenido.quienesSomos.fotos[0].imagen, 'img/fondo.jpg');
+  assert.equal(body.ingredientes.length, 8);
+  assert.ok(body.ingredientes.every((ingrediente) => ingrediente.productos.length > 0));
+  assert.ok(!body.ingredientes.some((ingrediente) => ingrediente.nombre === 'Aceites vegetales'));
+  assert.equal(body.negocio.facebook, 'https://www.facebook.com/profile.php?id=61556255421027');
+  assert.equal(body.negocio.instagram, 'https://www.instagram.com/divina.selva/');
+});
+
+test('la administradora edita encabezados, preguntas y Quiénes somos, y puede restaurarlos', async () => {
+  const admin = await ingresar(ADMIN);
+  const { body: actual } = await admin.get('/api/admin/contenido');
+  const encabezados = structuredClone(actual.contenido.encabezados);
+  encabezados.nosotros.titulo = 'Selva viva del *Putumayo*';
+  encabezados.nosotros.subtitulo = 'Nuevo subtítulo';
+  assert.equal((await admin.put('/api/admin/contenido/encabezados').send(encabezados)).status, 200);
+
+  const preguntas = { etiqueta: 'Dudas', titulo: 'Preguntas', lista: [{ pregunta: '¿Hacen envíos?', respuesta: 'Sí, a todo el país.' }] };
+  assert.equal((await admin.put('/api/admin/contenido/preguntas').send(preguntas)).status, 200);
+
+  const foto = await admin.post('/api/admin/contenido/imagenes').attach('imagen', Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]), 'foto.jpg');
+  assert.equal(foto.status, 201);
+  const quienes = structuredClone(actual.contenido.quienesSomos);
+  quienes.titulo = 'Somos *selva*';
+  quienes.fotos = [{ imagen: foto.body.imagen, titulo: 'Taller', texto: 'Donde hacemos todo', alt: 'Taller' }];
+  assert.equal((await admin.put('/api/admin/contenido/quienesSomos').send(quienes)).status, 200);
+
+  const mala = await admin.put('/api/admin/contenido/quienesSomos').send({ ...quienes, fotos: [{ imagen: 'javascript:alert(1)' }] });
+  assert.equal(mala.status, 400);
+  assert.equal((await admin.put('/api/admin/contenido/otra').send({})).status, 404);
+
+  const { body } = await request(app).get('/api/catalogo');
+  assert.equal(body.contenido.encabezados.nosotros.titulo, 'Selva viva del *Putumayo*');
+  assert.equal(body.contenido.encabezados.inicio.titulo, actual.contenido.encabezados.inicio.titulo);
+  assert.deepEqual(body.contenido.preguntas, preguntas);
+  assert.match(body.contenido.quienesSomos.fotos[0].imagen, /^http:\/\/.+\/api\/contenido\/imagenes\/\d+$/);
+  const imagen = await request(app).get(foto.body.imagen);
+  assert.equal(imagen.status, 200);
+  assert.equal(imagen.headers['content-type'], 'image/jpeg');
+
+  assert.equal((await admin.delete('/api/admin/contenido/preguntas')).status, 200);
+  const { body: restaurado } = await request(app).get('/api/catalogo');
+  assert.equal(restaurado.contenido.preguntas.lista.length, 3);
+});
+
+test('la administradora agrega, edita y borra ingredientes', async () => {
+  const admin = await ingresar(ADMIN);
+  const { body: productos } = await admin.get('/api/admin/productos');
+  const [uno, dos] = productos;
+
+  const creado = await admin.post('/api/admin/ingredientes').send({ nombre: 'Copoazú', descripcion: 'Fruto amazónico.', enNosotros: true, orden: 0, productos: [uno.idInterno] });
+  assert.equal(creado.status, 201);
+  const repetido = await admin.post('/api/admin/ingredientes').send({ nombre: 'copoazú' });
+  assert.equal(repetido.status, 409);
+
+  const editado = await admin.put(`/api/admin/ingredientes/${creado.body.id}`).send({ nombre: 'Copoazú silvestre', descripcion: '', enNosotros: true, orden: 0, productos: [dos.idInterno] });
+  assert.equal(editado.status, 200);
+  const { body: producto2 } = await admin.get(`/api/admin/productos/${dos.idInterno}`);
+  assert.ok(producto2.ingredientes.includes('Copoazú silvestre'));
+  const { body: producto1 } = await admin.get(`/api/admin/productos/${uno.idInterno}`);
+  assert.ok(!producto1.ingredientes.includes('Copoazú silvestre'));
+
+  const { body: catalogo } = await request(app).get('/api/catalogo');
+  const copoazu = catalogo.ingredientes.find((ingrediente) => ingrediente.nombre === 'Copoazú silvestre');
+  assert.deepEqual(copoazu.productos, [dos.nombreCorto]);
+
+  assert.equal((await admin.delete(`/api/admin/ingredientes/${creado.body.id}`)).status, 200);
+  const { body: despues } = await admin.get(`/api/admin/productos/${dos.idInterno}`);
+  assert.ok(!despues.ingredientes.includes('Copoazú silvestre'));
 });

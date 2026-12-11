@@ -11,6 +11,10 @@ import {
   listarProductos, obtenerProducto, guardarProducto, listarCategorias,
   listarCombinaciones, guardarCombinacion, leerNegocio, urlImagen
 } from '../servicios/catalogo.js';
+import {
+  CLAVES_CONTENIDO, leerContenido, guardarContenido, restaurarContenido,
+  listarIngredientes, guardarIngrediente, urlImagenContenido
+} from '../servicios/contenido.js';
 import { ESTADOS, listarPedidos, obtenerPedido, cambiarEstado, armarMensaje } from '../servicios/pedidos.js';
 import {
   CATEGORIAS_GASTO, guardarVentaManual, borrarVentaManual, listarGastos, informe, hoyEnColombia
@@ -168,7 +172,25 @@ rutasAdmin.delete('/imagenes/:id', async (peticion, respuesta) => {
   respuesta.json({ ok: true });
 });
 
-// ---------------------------------------------------------------- Categorías e ingredientes
+rutasAdmin.post('/contenido/imagenes', (peticion, respuesta, siguiente) => {
+  subida.single('imagen')(peticion, respuesta, (error) => {
+    if (error?.code === 'LIMIT_FILE_SIZE') return siguiente(new ErrorHttp(413, 'La foto pesa más de 2 MB.'));
+    siguiente(error);
+  });
+}, async (peticion, respuesta) => {
+  if (!peticion.file) throw new ErrorHttp(400, 'Elige una foto.');
+  const tipo = tipoImagen(peticion.file.buffer);
+  if (!tipo) throw new ErrorHttp(400, 'La foto debe ser JPG, PNG o WebP.');
+  const { rows } = await consultar(
+    'INSERT INTO imagen_contenido (datos, tipo_mime) VALUES ($1, $2) RETURNING id_imagen',
+    [peticion.file.buffer, tipo]
+  );
+  const id = rows[0].id_imagen;
+  await registrar(peticion, 'SUBIR_FOTO', 'contenido', id);
+  respuesta.status(201).json({ imagen: `/api/contenido/imagenes/${id}`, url: urlImagenContenido(baseDe(peticion), id) });
+});
+
+// ---------------------------------------------------------------- Categorías
 const esquemaCategoria = z.object({
   nombre: z.string().trim().min(2, 'Escribe el nombre.').max(100),
   descripcion: texto(255),
@@ -215,9 +237,102 @@ rutasAdmin.delete('/categorias/:id', async (peticion, respuesta) => {
   respuesta.json({ ok: true });
 });
 
+// ---------------------------------------------------------------- Ingredientes
+const esquemaIngrediente = z.object({
+  nombre: z.string().trim().min(2, 'Escribe el nombre del ingrediente.').max(100),
+  descripcion: texto(300),
+  enNosotros: z.boolean().default(false),
+  orden: z.number().int().min(0).max(10_000).default(0),
+  productos: z.array(z.number().int().positive()).max(200).default([])
+});
+
 rutasAdmin.get('/ingredientes', async (peticion, respuesta) => {
-  const { rows } = await consultar('SELECT nombre FROM ingrediente ORDER BY nombre');
-  respuesta.json(rows.map((fila) => fila.nombre));
+  respuesta.json(await listarIngredientes());
+});
+
+rutasAdmin.post('/ingredientes', async (peticion, respuesta) => {
+  const datos = validar(esquemaIngrediente, peticion.body);
+  const id = await guardarIngrediente(datos);
+  await registrar(peticion, 'CREAR', 'ingrediente', id, datos.nombre);
+  respuesta.status(201).json({ id });
+});
+
+rutasAdmin.put('/ingredientes/:id', async (peticion, respuesta) => {
+  const id = idValido(peticion.params.id, 'El ingrediente');
+  const datos = validar(esquemaIngrediente, peticion.body);
+  if (!(await guardarIngrediente(datos, id))) throw noEncontrado('El ingrediente');
+  await registrar(peticion, 'EDITAR', 'ingrediente', id, datos.nombre);
+  respuesta.json({ id });
+});
+
+rutasAdmin.delete('/ingredientes/:id', async (peticion, respuesta) => {
+  const id = idValido(peticion.params.id, 'El ingrediente');
+  // Al borrarlo se quita también de los productos que lo tenían
+  const { rows } = await consultar('DELETE FROM ingrediente WHERE id_ingrediente = $1 RETURNING nombre', [id]);
+  if (!rows[0]) throw noEncontrado('El ingrediente');
+  await registrar(peticion, 'ELIMINAR', 'ingrediente', id, rows[0].nombre);
+  respuesta.json({ ok: true });
+});
+
+// ---------------------------------------------------------------- Textos de la página
+// En los títulos, *palabra* sale en cursiva. Las fotos son una ruta del sitio (img/...)
+// o una foto subida desde el panel (/api/contenido/imagenes/N).
+const obligatorio = (maximo, mensaje) => z.string().trim().min(1, mensaje).max(maximo);
+const esquemaEncabezado = z.object({
+  etiqueta: texto(80),
+  titulo: obligatorio(150, 'Cada título debe tener texto.'),
+  subtitulo: texto(400)
+});
+const ESQUEMAS_CONTENIDO = {
+  encabezados: z.object({
+    inicio: esquemaEncabezado, nosotros: esquemaEncabezado, catalogo: esquemaEncabezado, contacto: esquemaEncabezado
+  }),
+  seccionIngredientes: esquemaEncabezado,
+  quienesSomos: z.object({
+    etiqueta: texto(80),
+    titulo: obligatorio(150, 'Escribe el título.'),
+    descripcion: obligatorio(3000, 'Escribe la descripción.'),
+    valores: z.array(z.object({ titulo: obligatorio(40, 'Cada valor necesita un título.'), texto: texto(80) })).max(8).default([]),
+    fotos: z.array(z.object({
+      imagen: z.string().trim().regex(/^(img\/[\w .()-]+\.(jpe?g|png|webp)|\/api\/contenido\/imagenes\/\d+)$/i, 'Una de las fotos no es válida.'),
+      titulo: texto(80),
+      texto: texto(200),
+      alt: texto(200)
+    })).min(1, 'Deja al menos una foto.').max(10)
+  }),
+  preguntas: z.object({
+    etiqueta: texto(80),
+    titulo: obligatorio(150, 'Escribe el título.'),
+    lista: z.array(z.object({
+      pregunta: obligatorio(200, 'Cada pregunta debe tener texto.'),
+      respuesta: obligatorio(2000, 'Cada pregunta necesita su respuesta.')
+    })).min(1, 'Deja al menos una pregunta.').max(30)
+  })
+};
+
+const claveContenido = (valor) => {
+  if (!CLAVES_CONTENIDO.includes(valor)) throw noEncontrado('La sección');
+  return valor;
+};
+
+rutasAdmin.get('/contenido', async (peticion, respuesta) => {
+  respuesta.json({ contenido: await leerContenido(), sitioUrl: config.sitioUrl });
+});
+
+rutasAdmin.put('/contenido/:clave', async (peticion, respuesta) => {
+  const clave = claveContenido(peticion.params.clave);
+  const datos = validar(ESQUEMAS_CONTENIDO[clave], peticion.body);
+  await guardarContenido(clave, datos, peticion.usuario.id);
+  await registrar(peticion, 'EDITAR', 'contenido', clave);
+  respuesta.json((await leerContenido())[clave]);
+});
+
+// Vuelve a los textos originales de la página
+rutasAdmin.delete('/contenido/:clave', async (peticion, respuesta) => {
+  const clave = claveContenido(peticion.params.clave);
+  await restaurarContenido(clave);
+  await registrar(peticion, 'RESTAURAR', 'contenido', clave);
+  respuesta.json((await leerContenido())[clave]);
 });
 
 // ---------------------------------------------------------------- Combinaciones (rituales)

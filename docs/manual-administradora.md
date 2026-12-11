@@ -46,8 +46,20 @@ Solo cuentan los pedidos de la página que estén confirmados, enviados o entreg
 - **Rituales**: combinaciones con sus pasos. Cada paso apunta a un producto.
 - **Categorías**: los filtros del catálogo. No se puede borrar una categoría que tenga productos.
 
+## Ingredientes
+- Lista de todos los ingredientes. Con **Nuevo ingrediente** agregas uno; con el lápiz cambias su nombre, su descripción y los productos que lo llevan; con la caneca lo borras (también se quita de esos productos).
+- Marca **Mostrar en Nosotros** para que salga en la sección "Nuestros ingredientes". El campo **Orden** decide cuál va primero (los números bajos primero).
+- Arriba puedes cambiar el título y el texto de esa sección.
+
+## Página web
+- **Encabezados**: el título grande y el texto de arriba de Inicio, Nosotros, Catálogo y Contacto.
+- **Quiénes somos**: el título, la descripción, los valores (los puntos con el chulo) y las fotos del carrusel de Nosotros con su título y descripción. Con **Cambiar** subes otra foto desde el celular.
+- **Preguntas frecuentes**: las preguntas y respuestas de "Lo que más nos preguntan" en Contacto. Usa las flechas para ordenarlas.
+- En los títulos, la palabra entre `*asteriscos*` sale en cursiva y en morado, como en la página: `Biodiversidad pura del *Putumayo*`. En la descripción de Quiénes somos, `**texto**` sale en negrita y una línea en blanco empieza otro párrafo.
+- **Restaurar originales** vuelve a los textos que tenía la página al principio.
+
 ## Datos del negocio
-WhatsApp, correo, dirección y horario que usa la página.
+WhatsApp, correo, dirección, horario y los enlaces de Facebook e Instagram que usa la página. Si borras el enlace de una red, deja de mostrarse en la página.
 
 ## Mi contraseña
 Cambia tu contraseña (mínimo 12 caracteres, con letras y números).

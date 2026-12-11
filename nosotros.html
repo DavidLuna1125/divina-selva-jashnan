@@ -86,7 +86,7 @@
   <main id="contenido">
 
     <!-- ===================== CABECERA DE PÁGINA ===================== -->
-    <header class="cabecera">
+    <header class="cabecera" data-encabezado="nosotros">
       <div class="container position-relative" style="z-index:1">
         <span class="eyebrow">Nuestra esencia</span>
         <h1>Biodiversidad pura del <em>Putumayo</em></h1>
@@ -101,7 +101,7 @@
       <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
           <div class="col-lg-6 revelar">
-            <div class="tarjeta">
+            <div class="tarjeta" data-seccion="quienesSomos">
               <span class="eyebrow">Quiénes somos</span>
               <h2 class="titulo-seccion">Sabiduría ancestral y <em>pureza botánica</em></h2>
               <p>En <strong>Divina Selva Jáshnan</strong> creemos que la piel merece nutrirse de elementos vivos, libres de químicos agresivos. Seleccionamos aceites puros de açaí, mango, manteca de cacao y extractos florales de manzanilla para preservar intactas sus propiedades antioxidantes (antocianinas, vitamina E y omega 9).</p>
@@ -154,12 +154,12 @@
 
     <section class="seccion seccion-blanca">
       <div class="container">
-        <div class="text-center mb-5 revelar">
+        <div class="text-center mb-5 revelar" data-seccion="seccionIngredientes">
           <span class="eyebrow">Lo que hay en cada frasco</span>
           <h2 class="titulo-seccion">Nuestros <em>ingredientes</em></h2>
-          <p class="intro-seccion">Los ingredientes que más usamos y los productos en los que están. Esta lista se arma automáticamente a partir del catálogo.</p>
+          <p class="intro-seccion">Los ingredientes que más usamos y los productos en los que están.</p>
         </div>
-        <!-- Se genera con JavaScript (reduce sobre el arreglo PRODUCTOS) -->
+        <!-- Se genera con JavaScript: lista del panel (Ingredientes) o, sin servidor, reduce sobre PRODUCTOS -->
         <div class="row g-3" id="ingredientes"></div>
       </div>
     </section>
@@ -206,6 +206,8 @@
             <li><i class="fa-solid fa-location-dot icono-pie me-2" aria-hidden="true"></i>Mocoa, Putumayo, Colombia</li>
             <li><i class="fa-solid fa-envelope icono-pie me-2" aria-hidden="true"></i><a href="mailto:divinaselvaputumayo@gmail.com">divinaselvaputumayo@gmail.com</a></li>
             <li><i class="fa-solid fa-phone icono-pie me-2" aria-hidden="true"></i><a href="tel:+573208828738">+57 320 882 8738</a></li>
+            <li><i class="fa-brands fa-facebook-f icono-pie me-2" aria-hidden="true"></i><a href="https://www.facebook.com/profile.php?id=61556255421027" target="_blank" rel="noopener" data-red="facebook" aria-label="Facebook de Divina Selva (se abre en otra pestaña)">Divina Selva Putumayo</a></li>
+            <li><i class="fa-brands fa-instagram icono-pie me-2" aria-hidden="true"></i><a href="https://www.instagram.com/divina.selva/" target="_blank" rel="noopener" data-red="instagram" aria-label="Instagram de Divina Selva (se abre en otra pestaña)">@divina.selva</a></li>
           </ul>
         </div>
       </div>

@@ -27,7 +27,7 @@ export function crearApp() {
         scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
         styleSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com', 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:', 'blob:'],
+        imgSrc: ["'self'", 'data:', 'blob:', new URL(config.sitioUrl).origin],
         connectSrc: ["'self'"],
         frameAncestors: ["'none'"],
         formAction: ["'self'"]
