@@ -40,6 +40,12 @@ const API_URL = 'https://divina-selva-api.onrender.com';
 
 Sube el cambio a `main`. Desde ahí el catálogo, precios, fotos y existencias salen del panel, y los pedidos quedan guardados. Si el servidor no responde, el sitio usa los datos de `script.js` y el pedido igual se envía por WhatsApp.
 
+### Dominio propio (divinaselva.com)
+- El sitio está en `https://divinaselva.com` (GitHub Pages, archivo `CNAME` en la raíz) y `www` redirige ahí.
+- La API y el panel están en `https://api.divinaselva.com` (dominio propio del servicio en Render). La dirección `divina-selva-api.onrender.com` sigue funcionando.
+- En Render, **Environment**: `SITIO_ORIGEN=https://divinaselva.com,https://www.divinaselva.com,https://davidluna1125.github.io` y `SITIO_URL=https://divinaselva.com/`.
+- DNS en Cloudflare, todos los registros en **Solo DNS** (nube gris): 4 registros `A` de `@` a `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; `CNAME www → davidluna1125.github.io`; `CNAME api → divina-selva-api.onrender.com`.
+
 ### 5. Mantenerlo despierto
 Render Free se duerme tras 15 minutos sin visitas (el primer pedido tardaría casi un minuto). En https://cron-job.org crea una tarea gratuita que abra `https://divina-selva-api.onrender.com/api/salud` **cada 14 minutos**.
 

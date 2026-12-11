@@ -6,9 +6,9 @@ Actividad tipo ABP de la unidad *Programación orientada a la web*, Tecnología 
 
 **Equipo:** Samuel Sebastián Fernández Cuesvas · Cristhian David Santander Luna · Jainer Fabian Urbano Benavides
 
-- Sitio en línea: https://davidluna1125.github.io/divina-selva-jashnan/
+- Sitio en línea: https://divinaselva.com (dominio propio; también abre en https://www.divinaselva.com)
 - Repositorio: https://github.com/DavidLuna1125/divina-selva-jashnan
-- Panel de administración: `https://divina-selva-api.onrender.com/admin` (cuando esté publicado, ver `backend/README.md`)
+- Panel de administración: https://api.divinaselva.com/admin (ver `backend/README.md`)
 
 ## Estructura
 

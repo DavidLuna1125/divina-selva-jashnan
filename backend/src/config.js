@@ -21,7 +21,7 @@ export const config = {
   sitioOrigenes: (process.env.SITIO_ORIGEN || 'http://localhost:8000,http://127.0.0.1:8000')
     .split(',').map((origen) => origen.trim()).filter(Boolean),
   // Dirección del sitio público: el panel la usa para mostrar las fotos que están en img/
-  sitioUrl: (process.env.SITIO_URL || 'https://davidluna1125.github.io/divina-selva-jashnan/').replace(/\/?$/, '/'),
+  sitioUrl: (process.env.SITIO_URL || 'https://divinaselva.com/').replace(/\/?$/, '/'),
   horasSesion: 8,
   maxIntentosLogin: 5,
   minutosBloqueo: 15,

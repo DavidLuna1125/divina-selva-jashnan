@@ -1,6 +1,6 @@
 # Manual del panel · Divina Selva
 
-Entra a **https://divina-selva-api.onrender.com/admin** con tu correo y contraseña. Funciona en el celular y en el computador. Si el panel tarda en abrir la primera vez del día, espera unos segundos: el servidor se está despertando.
+Entra a **https://api.divinaselva.com/admin** con tu correo y contraseña. Funciona en el celular y en el computador. Si el panel tarda en abrir la primera vez del día, espera unos segundos: el servidor se está despertando.
 
 **Tenerlo a mano:** en el computador guárdalo en favoritos (la estrella de la barra). En el celular ábrelo y agrégalo a la pantalla de inicio para usarlo como una app: en Android, menú ⋮ → *Agregar a la pantalla principal*; en iPhone, botón Compartir → *Agregar a inicio*.
 

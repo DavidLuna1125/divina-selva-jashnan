@@ -611,9 +611,9 @@ const COMBINACIONES = [
    esté apagado o dormido. Cuando la API responde, sus datos (los que edita la
    administradora en el panel) reemplazan a los de este archivo.
    Después de publicar la API en Render, pega aquí su dirección, por ejemplo:
-   const API_URL = 'https://divina-selva-api.onrender.com';
+   const API_URL = 'https://api.divinaselva.com';
    -------------------------------------------------------------------------- */
-const API_URL = 'https://divina-selva-api.onrender.com';
+const API_URL = 'https://api.divinaselva.com';
 const CLAVE_CATALOGO = 'divinaSelva:catalogo';
 let catalogoAplicado = '';
 
