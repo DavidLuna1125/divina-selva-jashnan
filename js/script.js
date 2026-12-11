@@ -878,7 +878,7 @@ function renderizarPanelLista() {
         icono('fa-regular fa-heart d-block'),
         crear('p', { clase: 'fw-semibold mb-1', texto: 'Tu lista está vacía' }),
         crear('p', { clase: 'small mb-3', texto: 'Toca el corazón de un producto para guardarlo aquí.' }),
-        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ir al catálogo', atributos: { href: 'galeria.html' } })
+        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ir al catálogo', atributos: { href: 'galeria' } })
       ])
     );
     resumen.classList.add('d-none');
@@ -1068,7 +1068,7 @@ function renderizarPanelCarrito() {
         icono('fa-solid fa-bag-shopping d-block'),
         crear('p', { clase: 'fw-semibold mb-1', texto: 'Tu carrito está vacío' }),
         crear('p', { clase: 'small mb-3', texto: 'Agrega productos desde el catálogo para armar tu pedido.' }),
-        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ir al catálogo', atributos: { href: 'galeria.html' } })
+        crear('a', { clase: 'btn btn-morado btn-sm', texto: 'Ir al catálogo', atributos: { href: 'galeria' } })
       ])
     );
     resumen.classList.add('d-none');
@@ -1322,7 +1322,7 @@ function crearTarjetaProducto(producto, columnas = 'col-md-6 col-lg-4') {
     : crear('a', {
       clase: 'btn btn-morado btn-sm',
       texto: 'Consultar',
-      atributos: { href: `contacto.html?producto=${producto.id}` }
+      atributos: { href: `contacto?producto=${producto.id}` }
     });
 
   const acciones = crear('div', { clase: 'producto-acciones' }, [
@@ -1504,7 +1504,7 @@ function iniciarCatalogo() {
 
   renderizarCatalogo();
 
-  // galeria.html?ver=jabon abre directamente el detalle del producto
+  // galeria?ver=jabon abre directamente el detalle del producto
   const parametro = new URLSearchParams(window.location.search).get('ver');
   if (parametro && buscarProducto(parametro)) abrirDetalle(parametro);
 }
@@ -1563,7 +1563,7 @@ function enlaceRituales(producto) {
     if (indice > 0) parrafo.append(document.createTextNode(indice === combinaciones.length - 1 ? ' y ' : ', '));
     parrafo.append(crear('a', {
       texto: combinacion.nombre,
-      atributos: { href: `galeria.html?ritual=${combinacion.id}#rituales`, 'data-ir-ritual': combinacion.id }
+      atributos: { href: `galeria?ritual=${combinacion.id}#rituales`, 'data-ir-ritual': combinacion.id }
     }));
   });
   return parrafo;
@@ -1577,7 +1577,7 @@ function abrirDetalle(id) {
 
   // Sin la ventana (o sin Bootstrap) se lleva al catálogo
   if (!ventana || !cuerpo || !hayBootstrap()) {
-    window.location.href = `galeria.html?ver=${id}`;
+    window.location.href = `galeria?ver=${id}`;
     return;
   }
 
@@ -1647,7 +1647,7 @@ function abrirDetalle(id) {
       crear('a', {
         clase: producto.precio ? 'btn btn-contorno-morado' : 'btn btn-morado',
         texto: 'Consultar este producto',
-        atributos: { href: `contacto.html?producto=${producto.id}` }
+        atributos: { href: `contacto?producto=${producto.id}` }
       })
     ])
   ]);
@@ -2000,7 +2000,7 @@ function mostrarRitual(combinacion) {
     ]),
     crear('div', { clase: 'col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end' }, [
       botonAgregar,
-      crear('a', { clase: 'btn btn-contorno-morado', texto: 'Consultar', atributos: { href: `contacto.html?producto=${combinacion.id}` } })
+      crear('a', { clase: 'btn btn-contorno-morado', texto: 'Consultar', atributos: { href: `contacto?producto=${combinacion.id}` } })
     ])
   ]);
 
@@ -2114,7 +2114,7 @@ function iniciarRituales() {
     selector.remove();
   }
 
-  // galeria.html?ritual=ritual-acai abre esa combinación
+  // galeria?ritual=ritual-acai abre esa combinación
   const pedido = buscarCombinacion(new URLSearchParams(window.location.search).get('ritual'));
   mostrarRitual(pedido || COMBINACIONES[0]);
 
@@ -2330,7 +2330,7 @@ function iniciarFormulario() {
     });
   }
 
-  // contacto.html?producto=jabon selecciona el producto automáticamente
+  // contacto?producto=jabon selecciona el producto automáticamente
   const productoUrl = new URLSearchParams(window.location.search).get('producto');
   if (productoUrl && $(`option[value="${CSS.escape(productoUrl)}"]`, campos.producto)) {
     campos.producto.value = productoUrl;
@@ -2422,9 +2422,14 @@ function iniciarNavegacion() {
   if (!barra) return;
 
   // Marca el enlace de la página actual (por si se agregan páginas nuevas)
-  const paginaActual = window.location.pathname.split('/').pop() || 'index.html';
+  // Las direcciones no llevan .html (divinaselva.com/contacto); la portada es ./
+  const sinExtension = (ruta) => {
+    const nombre = ruta.split(/[?#]/)[0].split('/').pop().replace(/\.html$/, '');
+    return nombre === '' || nombre === '.' || nombre === 'index' ? './' : nombre;
+  };
+  const paginaActual = sinExtension(window.location.pathname);
   $$('.nav-selva .nav-link').forEach((enlace) => {
-    const activo = enlace.getAttribute('href') === paginaActual;
+    const activo = sinExtension(enlace.getAttribute('href')) === paginaActual;
     enlace.classList.toggle('active', activo);
     if (activo) enlace.setAttribute('aria-current', 'page');
     else enlace.removeAttribute('aria-current');

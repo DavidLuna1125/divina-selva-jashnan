@@ -76,7 +76,7 @@ npm run crear-usuario         # pide nombre, correo, rol y contraseña
 npm run dev                   # http://localhost:3000/admin
 ```
 
-Para el sitio, sirve la raíz del repositorio (`python -m http.server 8000`), pon `API_URL = 'http://localhost:3000'` y deja `SITIO_ORIGEN=http://localhost:8000` en `.env`.
+Para el sitio, sirve la raíz del repositorio (`npx serve -l 8000`, que abre las páginas sin `.html` igual que GitHub Pages), pon `API_URL = 'http://localhost:3000'` y deja `SITIO_ORIGEN=http://localhost:8000` en `.env`.
 
 ### Pruebas
 ```bash
