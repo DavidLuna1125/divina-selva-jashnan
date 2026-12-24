@@ -83,7 +83,7 @@ Para el sitio, sirve la raíz del repositorio (`npx serve -l 8000`, que abre las
 createdb ds_test
 DATABASE_URL_PRUEBAS=postgresql://usuario:clave@localhost:5432/ds_test npm test
 ```
-16 pruebas de la API (catálogo, pedidos, roles, cookies, bloqueo, CSRF, stock, fotos, ventas, gastos e informes). GitHub Actions las corre en cada push (`.github/workflows/pruebas-backend.yml`).
+19 pruebas de la API (catálogo, pedidos, roles, cookies, bloqueo, CSRF, stock, fotos, ventas, gastos, informes y contenido editable). GitHub Actions las corre en cada push (`.github/workflows/pruebas-backend.yml`).
 
 ## Estructura
 
