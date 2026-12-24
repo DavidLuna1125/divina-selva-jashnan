@@ -2,7 +2,7 @@
 
 Sitio web empresarial responsivo (mobile-first) de 5 páginas, con API propia y panel de administración, para una marca de cosmética botánica de Mocoa, Putumayo (Colombia).
 
-Actividad tipo ABP de la unidad *Programación orientada a la web*, Tecnología en Desarrollo de Software, Institución Universitaria del Putumayo. Docente: Ing. Nathaly Silva.
+Actividad tipo ABP de la asignatura *Proyecto de Software I*, Tecnología en Desarrollo de Software, Institución Universitaria del Putumayo. Docente: Ing. Nathaly Silva.
 
 **Equipo:** Samuel Sebastián Fernández Cuesvas · Cristhian David Santander Luna · Jainer Fabian Urbano Benavides
 
